@@ -13,12 +13,32 @@ import {
 } from "lucide-react";
 import { recordPageVisit } from "@/lib/analytics";
 import { getClientIp } from "@/lib/request-ip";
+import AdSenseSlot from "@/components/ads/AdSenseSlot";
+import CoupangBanner from "@/components/ads/CoupangBanner";
 
 export default async function LandingPage() {
   await recordPageVisit("/", await getClientIp());
+  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "응급의료 QR카드",
+    url: siteUrl,
+    applicationCategory: "HealthApplication",
+    operatingSystem: "Web",
+    description:
+      "QR코드 하나로 혈액형, 알레르기, 복용약, 비상연락처를 응급상황에서 안전하게 공유하는 응급 의료정보 카드 서비스.",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "KRW" },
+    inLanguage: "ko-KR",
+  };
 
   return (
     <main className="bg-hero-gradient flex-1">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <div className="mx-auto w-full max-w-6xl px-4 pb-24 pt-16 sm:pt-24">
         {/* Hero */}
         <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
@@ -160,6 +180,14 @@ export default async function LandingPage() {
             <Nfc className="h-4 w-4" />
             무료로 시작하기
           </Link>
+        </div>
+
+        {/* Ads — landing page only, never on /dashboard or /e/[token]. See
+            CUSTOMIZATION_GUIDE.md "광고(AdSense/쿠팡 파트너스)". Both render
+            nothing until their env vars are configured. */}
+        <div className="mt-16 space-y-6">
+          <AdSenseSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_ID ?? ""} />
+          <CoupangBanner />
         </div>
       </div>
     </main>

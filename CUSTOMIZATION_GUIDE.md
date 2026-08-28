@@ -295,3 +295,58 @@ curl -H "Authorization: Bearer <CRON_SECRET 값>" http://localhost:3000/api/cron
 - 날짜 경계는 한국시간(KST, UTC+9) 고정 오프셋으로 계산합니다 — 로컬 타임존 메서드를
   섞어 쓰다가 실제로 버그가 났던 적이 있으니(ERROR_LOG.md 2026-08-28 참고), 이 로직을
   건드릴 땐 `kstMidnightUtc`/`kstDateKey` 패턴을 그대로 유지하세요.
+
+## 14. 검색엔진 등록(SEO)
+
+파일: [src/app/layout.tsx](src/app/layout.tsx) (메타태그), [src/app/sitemap.ts](src/app/sitemap.ts), [src/app/robots.ts](src/app/robots.ts)
+
+**코드는 이미 다 되어 있습니다** — 메타 태그(Open Graph, 키워드, JSON-LD 구조화 데이터),
+`sitemap.xml`, `robots.txt`가 배포와 동시에 자동으로 생성됩니다. **`/e/[token]`
+(응급정보 화면)과 `/dashboard/*`는 robots.txt에서 명시적으로 크롤링 금지**해뒀습니다 —
+누군가의 의료정보가 검색엔진에 노출되면 안 되기 때문에 이건 절대 건드리지 마세요.
+
+남은 건 각 검색엔진에 **직접 사이트를 등록**하는 것뿐이고, 이건 사장님 계정으로
+해야 하는 부분입니다:
+
+1. **네이버**: https://searchadvisor.naver.com 접속 → 사이트 등록 →
+   `https://emergency-medical-qr.vercel.app` 입력 → 소유 확인(HTML 태그 방식 선택) →
+   발급되는 값을 `NEXT_PUBLIC_NAVER_SITE_VERIFICATION` 환경변수로 설정 → 재배포 →
+   네이버 사이트에서 "확인" 클릭 → 사이트맵 제출(`/sitemap.xml`)
+2. **구글**: https://search.google.com/search-console 접속 → 소유권 확인(HTML 태그
+   방식) → 발급값을 `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`으로 설정 → 재배포 → 확인 →
+   사이트맵 제출
+
+**현실적으로 기대할 것**: "검색이 아주 잘 되게"는 코드만으로는 안 됩니다. 신규
+사이트는 등록해도 몇 주~몇 달간 노출 순위가 낮은 게 정상입니다. 실제로 순위를 올리려면
+꾸준한 콘텐츠(블로그, 후기), 백링크, 실제 트래픽이 필요합니다 — 이건 SEO 설정이
+아니라 마케팅 활동의 영역입니다.
+
+## 15. 광고(AdSense/쿠팡 파트너스)
+
+파일: [src/components/ads/AdSenseSlot.tsx](src/components/ads/AdSenseSlot.tsx), [src/components/ads/CoupangBanner.tsx](src/components/ads/CoupangBanner.tsx), [src/app/page.tsx](src/app/page.tsx)
+
+**의도적으로 랜딩페이지(`/`)에만 넣었습니다.** `/dashboard/*`, `/e/[token]`(응급정보
+화면)에는 절대 넣지 않았고, 앞으로도 넣지 않는 걸 권합니다 — 의료정보를 다루는
+화면에 광고가 붙으면 신뢰도 문제도 있고, 특히 애드센스는 개인 건강정보를 다루는
+사이트에 광고 게재를 정책적으로 제한하는 경우가 많습니다.
+
+**AdSense**:
+1. https://www.google.com/adsense 가입 → 사이트 심사 신청(도메인:
+   `emergency-medical-qr.vercel.app`) → 승인
+2. 승인 후 발급되는 게시자 ID(`ca-pub-` 로 시작)를 `NEXT_PUBLIC_ADSENSE_CLIENT_ID`로 설정
+3. AdSense 대시보드에서 광고 단위 만들고 슬롯 ID를 `NEXT_PUBLIC_ADSENSE_SLOT_ID`로 설정
+4. **중요**: AdSense 설정에서 "자동 광고"를 반드시 꺼두세요. 켜두면 구글이 사이트
+   아무 곳에나(대시보드, 응급정보 화면 포함) 자기 판단으로 광고를 넣을 수 있습니다.
+5. 심사 통과가 쉽지 않을 수 있습니다 — 트래픽이 적은 신규 사이트, 콘텐츠 분량 등에
+   따라 반려될 수 있습니다.
+
+**쿠팡 파트너스**:
+1. https://partners.coupang.com 가입 → 승인
+2. "위젯 생성"에서 배너 만들고 나오는 `<iframe>`의 `src` 값 전체를
+   `NEXT_PUBLIC_COUPANG_BANNER_SRC`로 설정
+3. 쿠팡 파트너스 이용약관상 필수 고지 문구("이 포스팅은 쿠팡 파트너스 활동의
+   일환으로...")는 이미 `CoupangBanner.tsx`에 포함되어 있어 지울 필요 없습니다 — 오히려
+   지우면 약관 위반입니다.
+
+두 환경변수 다 안 채워두면 아무것도 렌더링되지 않습니다(에러도 안 남) — 준비되는
+대로 하나씩 켜면 됩니다.
