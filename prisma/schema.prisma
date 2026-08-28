@@ -1,0 +1,112 @@
+// Emergency Medical QR — data model
+// See CUSTOMIZATION_GUIDE.md section "DB / Prisma" before editing this file.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  consent Consent?
+  profile MedicalProfile?
+  card    EmergencyCard?
+}
+
+// PIPA(개인정보보호법) Art.15/17/22/23 compliance record.
+// generalConsentAt / sensitiveConsentAt are stored SEPARATELY on purpose —
+// Art.23 requires 민감정보(건강정보) collection to be consented to independently
+// from general terms, never bundled into one checkbox.
+model Consent {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  consentVersion String // bump when consent text in src/lib/consent-text.ts changes
+
+  generalConsent   Boolean
+  generalConsentAt DateTime?
+
+  sensitiveConsent   Boolean // 건강정보(민감정보) 수집·이용 동의 — separate from generalConsent
+  sensitiveConsentAt DateTime?
+
+  publicViewConsent   Boolean // agree that a Tier-1 subset is viewable by anyone with the link/QR
+  publicViewConsentAt DateTime?
+
+  isMinor           Boolean @default(false)
+  guardianName      String? // plaintext (not medical data); guardian contact is encrypted, see MedicalProfile
+  guardianConsent   Boolean @default(false)
+  guardianConsentAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// All *Enc fields hold AES-256-GCM ciphertext (base64, iv:tag:data) produced by
+// src/lib/crypto.ts — never store medical values in plaintext columns.
+model MedicalProfile {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // --- Tier 1: shown to ANY viewer with the link/QR, no PIN ---
+  displayNameEnc     String // name shown on the card (can be a nickname, not legal name)
+  bloodTypeEnc       String?
+  allergiesEnc       String? // free text, comma separated
+  medicationsEnc     String? // free text, comma separated
+  keyConditionsEnc   String? // e.g. 당뇨, 뇌전증, 심장질환
+  contact1NameEnc    String?
+  contact1PhoneEnc   String?
+  contact2NameEnc    String?
+  contact2PhoneEnc   String?
+  guardianContactEnc String? // used when Consent.isMinor = true
+
+  // --- Tier 2: requires the card PIN (EmergencyCard.pinHash) ---
+  fullHistoryEnc String? // detailed medical history / notes
+  doctorInfoEnc  String? // primary physician name & phone
+  insuranceEnc   String? // insurance / medical ID numbers
+
+  updatedAt DateTime @updatedAt
+}
+
+// The QR/NFC/URL never encodes medical data directly — only this random token.
+// Rotating the token instantly invalidates every previously printed/saved QR,
+// which is the main lever the owner has against a leaked or lost card.
+model EmergencyCard {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  token   String  @unique // 32-byte random hex, see src/lib/token.ts
+  pinHash String? // bcrypt hash of the Tier-2 PIN; null = Tier 2 disabled
+  active  Boolean @default(true)
+
+  notifyOnAccess Boolean @default(true)
+
+  createdAt DateTime  @default(now())
+  rotatedAt DateTime?
+
+  accessLogs AccessLog[]
+}
+
+model AccessLog {
+  id       String        @id @default(cuid())
+  cardId   String
+  card     EmergencyCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  tier        Int // 1 or 2
+  accessedAt  DateTime @default(now())
+  ipHash      String // SHA-256 of viewer IP + daily salt — never store raw IP
+  userAgent   String?
+  notified    Boolean  @default(false)
+}

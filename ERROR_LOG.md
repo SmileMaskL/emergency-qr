@@ -1,0 +1,97 @@
+# 에러 로그
+
+이 문서는 이 프로젝트를 개발/실행하면서 발생한 에러를 기록하는 곳입니다.
+새 에러를 겪으면 맨 아래 **[템플릿]** 섹션을 복사해서 위에 새 항목으로 추가하세요
+(최신 항목이 위로 오도록). 브라우저 콘솔(F12)이나 터미널에 찍힌 에러 메시지를
+그대로 붙여넣으면 나중에 검색하기 쉽습니다.
+
+---
+
+## 2026-08-28 — PowerShell에서 `npm install` 실행 시 "스크립트를 실행할 수 없음" 오류
+
+- **언제**: 사용자가 관리자 권한 PowerShell에서 `cd D:\Lee\emergency-medical-qr` 후
+  `npm install`을 처음 실행했을 때
+- **어디서**: 프로젝트 폴더가 아니라 PowerShell 자체 설정 문제. `C:\Program Files\nodejs\npm.ps1`
+  스크립트를 로드하려는 시점.
+- **에러 메시지**:
+  ```
+  npm : 이 시스템에서 스크립트를 실행할 수 없으므로 C:\Program Files\nodejs\npm.ps1 파일을
+  로드할 수 없습니다. 자세한 내용은 about_Execution_Policies
+  (https://go.microsoft.com/fwlink/?LinkID=135170)를 참조하십시오.
+  + CategoryInfo          : 보안 오류: (:) [], PSSecurityException
+  + FullyQualifiedErrorId : UnauthorizedAccess
+  ```
+- **원인**: Windows PowerShell은 기본 실행 정책이 `Restricted`라서 서명되지 않은 `.ps1`
+  스크립트(npm이 설치하는 `npm.ps1` 포함)를 아예 실행하지 못하게 막아둠. 관리자 권한으로
+  PowerShell을 열었더라도 이 정책과는 무관함(관리자 여부와 실행정책은 별개 설정).
+- **해결 방법**: PowerShell에서 아래 명령을 한 번 실행 (관리자 권한 불필요, 현재 사용자
+  계정에만 적용됨):
+  ```powershell
+  Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+  ```
+  프롬프트가 뜨면 `Y` 입력. 이후 `npm install`, `npm run dev` 등이 정상 동작함.
+  (매번 이 설정을 바꾸기 꺼려지면 `npm install` 대신 `npm.cmd install`처럼 `.cmd` 확장자를
+  명시해서 우회할 수도 있지만, 위 방법이 근본 해결책이며 Node.js 공식 설치 가이드에서도
+  권장하는 설정임.)
+- **재발 방지**: 이 리포를 새 Windows 환경(다른 PC 등)에 처음 clone해서 셋업할 때 항상
+  먼저 겪을 수 있는 문제이므로, README.md의 "시작하기" 안내에도 이 내용을 링크해 둠.
+
+---
+
+## 2026-08-28 — `prisma` 패키지가 아직 정식 출시되지 않은 8.0 RC로 설치됨
+
+- **언제**: 프로젝트 최초 셋업 중, `npm install prisma @prisma/client ...` 실행 직후
+- **어디서**: `D:\Lee\emergency-medical-qr` 프로젝트 셋업, `npx prisma migrate dev --name init` 실행 시
+- **어떻게 발생**: `npm install prisma`가 `latest` dist-tag를 따라갔는데, 이 시점 npm 레지스트리에서
+  `prisma` 패키지의 `latest` 태그가 정식 버전(7.10.0)이 아니라 `8.0.0-rc.12`(릴리스 후보)를
+  가리키고 있었음. `@prisma/client`는 정상적으로 7.10.0이 설치되어 CLI와 클라이언트 버전이
+  어긋난 상태였음.
+- **에러 메시지**:
+  ```
+  Error: Prisma schema validation - (get-config wasm)
+  Error code: P1012
+  error: The datasource property `url` is no longer supported in schema files.
+  Move connection URLs for Migrate to `prisma.config.ts` and pass either `adapter`
+  for a direct database connection or `accelerateUrl` for Accelerate to the
+  `PrismaClient` constructor.
+  ```
+- **원인**: Prisma 7 RC(→8.0 RC) 라인부터 `schema.prisma`의 `datasource { url = ... }` 방식이
+  사라지고 `prisma.config.ts` + driver adapter(`@prisma/adapter-*`) 방식이 강제됨. 이 프로젝트
+  스키마는 기존(6.x 이하) 방식으로 작성되어 있어 호환되지 않았음.
+- **해결 방법**: `prisma`와 `@prisma/client`를 최신 **정식** 안정 버전인 `6.19.3`으로 버전 고정
+  (`npm install prisma@6.19.3 @prisma/client@6.19.3 --save-exact`). `package.json`에 캐럿(`^`)
+  없이 정확한 버전으로 박아두었으니, 나중에 `npm install`을 다시 돌려도 실수로 8.x가 딸려오지
+  않음. Prisma 7/8 방식(드라이버 어댑터)으로 넘어가고 싶다면 별도로 계획하고 마이그레이션할 것
+  — 지금 이 프로젝트에서 그냥 `npm update prisma`를 하면 안 됨.
+- **재발 방지**: `npm view prisma dist-tags`로 `latest`가 가리키는 실제 버전을 먼저 확인하는
+  습관을 들일 것. 특히 RC/베타가 자주 나오는 패키지는 `npm install pkg@<정확한버전>`으로 고정
+  설치하는 것이 안전함.
+
+---
+
+## 2026-08-28 — (참고, 에러 아님) `npx prisma migrate reset`이 AI 에이전트에 의해 차단됨
+
+- **언제**: 스모크 테스트로 만든 테스트 계정을 정리하려고 DB를 초기화하려던 중
+- **어디서**: `D:\Lee\emergency-medical-qr`, `npx prisma migrate reset --force` 실행 시
+- **무엇**: Prisma CLI가 "Claude Code가 호출한 것으로 감지됨"이라며 DB를 통째로 지우는
+  `migrate reset` 실행을 거부하고, 사용자의 명시적 동의 없이는 진행하지 말라는 안내만 출력함.
+- **원인**: 에러가 아니라 Prisma의 의도된 안전장치 — AI 에이전트가 실수로 운영 DB를 통째로
+  날리는 사고를 막기 위한 기능.
+- **처리**: DB 전체를 초기화하는 대신, 테스트로 생성한 계정 1건만 `prisma.user.deleteMany`로
+  콕 집어 삭제함(더 좁고 안전한 방법). 정말 DB 전체를 초기화해야 한다면 본인이 직접
+  `npx prisma migrate reset`을 실행하세요 — AI가 대신 실행해주지 않습니다.
+
+---
+
+## [템플릿] 새 에러가 생기면 이 형식으로 아래에 추가하세요
+
+```markdown
+## YYYY-MM-DD — 한 줄 요약
+
+- **언제**: (예: `npm run dev` 실행 중 / 회원가입 폼 제출 시 / 배포 후 처음 접속했을 때)
+- **어디서**: (예: 페이지 URL, 또는 정확한 파일 경로 src/app/...)
+- **어떻게 발생**: 재현 방법을 순서대로
+- **에러 메시지**: 콘솔/터미널에 나온 에러 메시지 원문 (코드블록으로)
+- **원인**: 왜 발생했는지
+- **해결 방법**: 무엇을 어떻게 고쳤는지 (파일/함수 명시)
+```
