@@ -3,12 +3,26 @@
 이 문서는 "내가 뭘 고치고 싶은데 어느 파일을 건드려야 하지?"에 바로 답하기 위한
 살아있는 지도입니다. 기능을 새로 추가하거나 바꿀 때마다 이 문서도 같이 업데이트하세요.
 
+## 배포 현황 (2026-08-28)
+
+- **라이브 주소**: https://emergency-medical-qr.vercel.app
+- **호스팅**: Vercel Hobby(무료 티어) — 프로젝트 `smile-mask/emergency-medical-qr`
+- **DB**: Neon Postgres(무료 티어) — 프로젝트 `SmileMask`
+- **배포 방법**: `master` 브랜치에 `git push`만 하면 Vercel이 GitHub 연동을 통해
+  자동으로 빌드·배포합니다 (`npx vercel deploy`를 로컬에서 직접 실행하지 마세요 — 이
+  계정 환경에서 CLI 업로드 배포가 반복적으로 멈추는 문제가 있었습니다, 자세한 내용은
+  [ERROR_LOG.md](ERROR_LOG.md)의 2026-08-28 "Vercel CLI가 계속 멈춤" 항목 참고).
+- **환경변수**: Vercel 대시보드 → 프로젝트 → Settings → Environment Variables에
+  `DATABASE_URL`, `DIRECT_URL`, `ENCRYPTION_KEY`, `JWT_SECRET`, `IP_HASH_SALT_SEED`,
+  `NEXT_PUBLIC_APP_URL`이 이미 설정되어 있습니다. 로컬 `.env`의 값과는 다른(운영 전용)
+  값입니다 — 로컬 값을 그대로 옮기지 마세요.
+
 ## 0. 프로젝트 개요
 
 - **무엇**: 응급상황 대비 QR/NFC 기반 의료정보 카드 서비스. 지병·복용약·알레르기·비상연락처를
   암호화 저장하고, QR/NFC/잠금화면으로 공유.
-- **스택**: Next.js 16 (App Router) + TypeScript + Tailwind v4 + Prisma 6.19.3 (SQLite 로컬,
-  운영은 Postgres 권장) + 커스텀 세션 인증(jose JWT + httpOnly 쿠키, NextAuth 미사용).
+- **스택**: Next.js 16 (App Router) + TypeScript + Tailwind v4 + Prisma 6.19.3 (Postgres,
+  Neon 무료 티어) + 커스텀 세션 인증(jose JWT + httpOnly 쿠키, NextAuth 미사용).
 - **"단점 해결"이 실제로 어디 구현되어 있는지**:
   - 개인정보 보호: QR에는 토큰만 담김([[#qr-토큰]]) + 필드 암호화([[#암호화]]) + 등급별 공개
     범위([[#tier]]) + 접근 알림([[#알림]]) + 데이터 열람/삭제권([[#privacy]])
@@ -96,9 +110,16 @@ SMS/이메일 API 호출을 추가하세요.
 
 파일: [prisma/schema.prisma](prisma/schema.prisma)
 
-- 로컬은 SQLite(`prisma/dev.db`, git에 커밋 안 됨). 운영 배포 시 `datasource db`의
-  `provider`를 `"postgresql"`로 바꾸고 `DATABASE_URL`을 Postgres 연결 문자열로 교체한 뒤
-  `npx prisma migrate deploy`를 실행하세요.
+- **로컬/운영 모두 Postgres(Neon)를 씁니다.** SQLite는 더 이상 안 씁니다 — 처음엔
+  로컬 SQLite로 시작했다가, Vercel(서버리스)에 배포하려면 로컬 파일 DB가 유지되지 않아서
+  통째로 Neon Postgres 무료 티어로 전환했습니다.
+- `datasource db`에 `url`(런타임용, pooled 연결)과 `directUrl`(마이그레이션 전용,
+  non-pooled 연결) 두 개를 씁니다 — Neon 대시보드의 Connect 패널에서 호스트 이름에
+  `-pooler`가 붙은 게 `DATABASE_URL`, 안 붙은 게 `DIRECT_URL`입니다.
+- 로컬 개발과 운영 배포가 **같은 Neon 프로젝트**를 공유합니다(둘 다 무료 티어 안에서
+  운영하기 위한 단순화). 로컬에서 테스트 데이터를 만들면 운영 DB에도 그대로 쌓이니,
+  테스트 후에는 직접 지워주거나(스크립트 예시는 [scripts/smoke-test.mjs](scripts/smoke-test.mjs)
+  참고) 나중에 Neon의 브랜치(Branch) 기능으로 dev/prod를 분리하세요.
 - **주의**: 이 프로젝트는 Prisma `6.19.3`으로 버전을 고정했습니다(`package.json`에 캐럿 없이
   정확한 버전). `npm update` 등으로 Prisma를 올리기 전에 [ERROR_LOG.md](ERROR_LOG.md)의
   2026-08-28 항목을 꼭 읽어보세요 — 이 시점 `prisma` 패키지의 `latest` 태그가 아직 정식
@@ -107,7 +128,9 @@ SMS/이메일 API 호출을 추가하세요.
 - 모델 설명은 스키마 파일 안의 주석을 참고하세요 (`User`, `Consent`, `MedicalProfile`,
   `EmergencyCard`, `AccessLog`).
 - 스키마를 고치면: `npx prisma migrate dev --name <설명>` 실행 → 마이그레이션 파일이
-  `prisma/migrations/`에 생기고 `dev.db`에 바로 적용됩니다.
+  `prisma/migrations/`에 생기고 Neon DB에 바로 적용됩니다. `git push`로 배포하면
+  `package.json`의 `build` 스크립트가 `prisma migrate deploy`를 자동으로 실행해서
+  운영 DB에도 같은 마이그레이션이 적용됩니다.
 
 ## 7. 로그인 방식을 카카오/네이버 소셜 로그인으로 바꾸고 싶을 때
 
@@ -155,15 +178,26 @@ npm run dev        # 또는 npm run build && npm start — 서버가 http://loca
 npm run smoke       # 다른 터미널에서 실행
 ```
 
+라이브(운영) 사이트를 점검하고 싶으면:
+
+```bash
+SMOKE_BASE_URL=https://emergency-medical-qr.vercel.app npm run smoke
+```
+
 기능을 고칠 때마다 이 스크립트도 관련 부분을 같이 업데이트하면, 나중에 다시 손댈 때 수동으로
-전체 플로우를 클릭해보지 않아도 됩니다.
+전체 플로우를 클릭해보지 않아도 됩니다. **배포할 때마다(특히 새 경로/페이지를 추가했을 때)
+라이브 사이트에도 이 스크립트를 한 번 돌려보세요** — 로컬에서 통과해도 배포본에서만 나는
+문제가 있을 수 있습니다(실제로 `/dashboard/logs` 라우팅 문제를 이렇게 발견했습니다,
+[ERROR_LOG.md](ERROR_LOG.md) 참고).
 
 ## 11. 배포 체크리스트
 
-1. `.env`의 모든 시크릿을 새로 생성해서 배포 환경 변수로 등록 ([1번](#1-환경변수--배포-전-필수-교체-항목))
-2. `NEXT_PUBLIC_APP_URL`을 실제 도메인으로 설정
-3. Postgres 등 운영 DB로 전환, `npx prisma migrate deploy`
-4. [src/lib/notify.ts](src/lib/notify.ts)에 실제 SMS/이메일 provider 연동 ([3번](#3-접근-알림smsemail-연동))
-5. [src/lib/consent-text.ts](src/lib/consent-text.ts) 법률 검토 완료
-6. [src/lib/rate-limit.ts](src/lib/rate-limit.ts) — 인스턴스를 2대 이상 띄운다면 Redis 기반으로 교체
-7. `npm run build`로 빌드 에러 없는지 확인, `npm run smoke`로 핵심 플로우 확인
+완료된 항목(✅)과 아직 남은 항목을 구분해뒀습니다.
+
+1. ✅ `.env`의 모든 시크릿을 새로 생성해서 배포 환경 변수로 등록 ([1번](#1-환경변수--배포-전-필수-교체-항목)) — Vercel에 설정 완료
+2. ✅ `NEXT_PUBLIC_APP_URL`을 실제 도메인으로 설정 — `https://emergency-medical-qr.vercel.app`
+3. ✅ Postgres(Neon) 운영 DB로 전환, 마이그레이션 적용 완료
+4. ⬜ [src/lib/notify.ts](src/lib/notify.ts)에 실제 SMS/이메일 provider 연동 ([3번](#3-접근-알림smsemail-연동)) — 아직 콘솔 로그만 남기는 스텁 상태
+5. ⬜ [src/lib/consent-text.ts](src/lib/consent-text.ts) 법률 검토 — 아직 안 함, 실제 사용자 받기 전 필수
+6. ⬜ [src/lib/rate-limit.ts](src/lib/rate-limit.ts) — 지금은 무료 티어 단일 인스턴스라 괜찮지만, 트래픽이 늘면 Redis 기반으로 교체
+7. ✅ `npm run build` 빌드 확인, `npm run smoke` 로컬/라이브 둘 다 통과 확인

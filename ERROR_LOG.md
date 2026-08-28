@@ -7,6 +7,61 @@
 
 ---
 
+## 2026-08-28 — 배포된 사이트에서 `/dashboard/logs`만 계속 404
+
+- **언제**: Vercel + Neon으로 처음 배포한 뒤, 라이브 사이트에서 전체 기능을 스모크
+  테스트로 검증하던 중
+- **어디서**: `https://emergency-medical-qr.vercel.app/dashboard/logs` (다른 모든
+  `/dashboard/*` 경로는 정상)
+- **어떻게 발견**: 스모크 테스트에서 "열람 이력이 0건"으로 나옴 → DB를 직접 조회해보니
+  실제로는 기록이 2건 정상 저장되어 있었음(=쓰기는 정상, 이 페이지만 문제) → 해당
+  URL을 `curl -I`로 직접 확인하니 애플리케이션 에러가 아니라 **HTTP 404** 자체가
+  응답으로 오고 있었음
+- **응답 헤더**:
+  ```
+  HTTP/1.1 404 Not Found
+  X-Matched-Path: /404
+  X-Vercel-Cache: HIT
+  ```
+- **원인**: 빌드 로그에는 `ƒ /dashboard/logs`로 정상 포함되어 있었고 GitHub에도 파일이
+  정상 존재했는데도, 딱 이 경로만 Vercel 라우팅 레이어에서 404로 떨어졌음. 배포
+  초반에 CLI 업로드 배포가 여러 번 멈춰서(`막힌` 상태) 강제로 지운 이력이 있었는데,
+  그 과정에서 생긴 라우팅/캐시 꼬임으로 추정(확정 원인은 못 찾음).
+- **해결 방법**: 원인을 정확히 특정하는 대신, 더 빠르고 확실한 방법을 택함 — 경로
+  이름을 `/dashboard/logs` → `/dashboard/history`로 바꿔서 재배포. 문제가 즉시 사라짐.
+  변경 파일: `src/app/dashboard/logs/page.tsx` → `src/app/dashboard/history/page.tsx`,
+  `src/app/dashboard/layout.tsx`의 NAV 배열, `scripts/smoke-test.mjs`.
+- **재발 방지**: 배포 후 반드시 `SMOKE_BASE_URL=<라이브주소> npm run smoke`로 라이브
+  사이트 전체를 한 번 더 검증할 것 (로컬에서 통과했다고 배포본도 100% 같다고
+  가정하지 말 것). 특정 URL 하나만 이상하면 애플리케이션 코드보다 라우팅/캐시부터
+  의심.
+
+---
+
+## 2026-08-28 — Vercel CLI `vercel deploy`가 계속 "빌드 대기(막힘)" 상태에서 멈춤
+
+- **언제**: Vercel + Neon 배포 설정 중, 두 번째 배포부터(첫 배포는 정상 성공)
+- **어디서**: 로컬 PowerShell/터미널에서 `npx vercel deploy --prod --yes` 실행 시
+- **증상**: "Building…"에서 출력이 멈추고 진행이 안 됨. `vercel ls`로 확인하면 상태가
+  `UNKNOWN`, `vercel inspect`로는 `Builds: . [0ms]`— 즉 서버 쪽에서 빌드가 아예 시작도
+  안 한 상태로 몇 분씩 대기. Vercel 대시보드에서는 "막힌"(파란 상태 아님) 으로 표시됨.
+- **원인**: 로컬에서 CLI 배포 프로세스를 강제 종료(Ctrl+C 격)해도 Vercel 서버 쪽 빌드
+  작업은 취소되지 않고 좀비 상태로 큐를 계속 차지해서, 이후 배포가 전부 그 뒤에서
+  대기하게 됨. `vercel rm <배포주소> --yes`로 좀비 배포를 지워도 다음 CLI 배포에서
+  또 같은 현상이 반복됨 — 로컬 업로드 방식(`vercel deploy`) 자체가 이 계정/환경에서
+  불안정했던 것으로 보임.
+- **해결 방법**: 근본적으로 CLI 업로드 배포를 포기하고 **GitHub 연동 자동배포**로
+  전환. `npx vercel git connect` 실행 → 처음엔 "Login Connection" 에러 →
+  Vercel 계정 설정(계정 → 로그인 방법)에서 GitHub 연결 → 그래도 "권한 없음" 에러 →
+  https://github.com/apps/vercel 에서 Vercel GitHub App을 해당 저장소에 설치 →
+  그제서야 `vercel git connect` 성공. 이후로는 `git push`만 하면 안정적으로
+  자동 배포됨(테스트한 3번 모두 30초 내외로 정상 완료).
+- **재발 방지**: 이 프로젝트는 처음부터 GitHub 연동 자동배포를 쓸 것 — `vercel deploy`를
+  로컬에서 직접 실행하는 방식은 피한다. 코드를 고치고 배포하고 싶으면 그냥
+  `git push origin master`만 하면 됨.
+
+---
+
 ## 2026-08-28 — PowerShell에서 `npm install` 실행 시 "스크립트를 실행할 수 없음" 오류
 
 - **언제**: 사용자가 관리자 권한 PowerShell에서 `cd D:\Lee\emergency-medical-qr` 후
