@@ -277,3 +277,21 @@ curl -H "Authorization: Bearer <CRON_SECRET 값>" http://localhost:3000/api/cron
 플랜에 따라 갈립니다. 다른 기능(가족 계정, 무제한 QR 재발급 등 `BUSINESS_MODEL.md`에 적힌
 항목)은 아직 실제로 잠겨있지 않습니다 — 필요할 때 해당 기능 코드에 `subscription.plan`
 체크를 추가하세요.
+
+## 13. 방문자 통계
+
+파일: [src/lib/analytics.ts](src/lib/analytics.ts), [src/app/dashboard/analytics/page.tsx](src/app/dashboard/analytics/page.tsx)
+
+랜딩페이지(`/`) 방문만 기록합니다 — 방문할 때마다 `recordPageVisit`이 호출되어
+`PageVisit` 테이블에 한 줄씩 쌓입니다. IP는 저장하지 않고, `AccessLog`와 똑같은
+날짜별-회전 해시(`hashIp`)만 씁니다. `/dashboard/analytics`에서 오늘 방문자·오늘
+조회수·누적 조회수·최근 14일 그래프를 볼 수 있습니다.
+
+- **다른 페이지도 추적하고 싶다면**: 해당 페이지를 async 서버 컴포넌트로 만들고
+  (또는 이미 async라면) 맨 위에서 `await recordPageVisit("/원하는경로", await getClientIp())`
+  한 줄만 추가하면 됩니다.
+- **봇 트래픽 필터링은 안 되어 있습니다** — User-Agent로 크롤러를 걸러내지 않으므로,
+  검색엔진 봇 등이 방문 수를 부풀릴 수 있습니다. 트래픽이 늘어나면 추가하세요.
+- 날짜 경계는 한국시간(KST, UTC+9) 고정 오프셋으로 계산합니다 — 로컬 타임존 메서드를
+  섞어 쓰다가 실제로 버그가 났던 적이 있으니(ERROR_LOG.md 2026-08-28 참고), 이 로직을
+  건드릴 땐 `kstMidnightUtc`/`kstDateKey` 패턴을 그대로 유지하세요.

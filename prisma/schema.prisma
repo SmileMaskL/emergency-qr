@@ -144,3 +144,17 @@ model AccessLog {
   userAgent   String?
   notified    Boolean  @default(false)
 }
+
+// Site-traffic tracking for the landing page — see src/lib/analytics.ts.
+// visitorHash reuses hashIp() (daily-rotating salt, see src/lib/crypto.ts),
+// which lets us count "today's unique visitors" accurately but deliberately
+// CANNOT identify the same person across different days — that's the same
+// privacy tradeoff AccessLog already makes, kept consistent here.
+model PageVisit {
+  id          String   @id @default(cuid())
+  visitedAt   DateTime @default(now())
+  visitorHash String
+  path        String   @default("/")
+
+  @@index([visitedAt])
+}

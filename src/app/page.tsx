@@ -11,8 +11,12 @@ import {
   Nfc,
   ArrowRight,
 } from "lucide-react";
+import { recordPageVisit } from "@/lib/analytics";
+import { getClientIp } from "@/lib/request-ip";
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  await recordPageVisit("/", await getClientIp());
+
   return (
     <main className="bg-hero-gradient flex-1">
       <div className="mx-auto w-full max-w-6xl px-4 pb-24 pt-16 sm:pt-24">

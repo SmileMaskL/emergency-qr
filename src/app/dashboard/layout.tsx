@@ -10,6 +10,7 @@ import {
   Nfc,
   LogOut,
   Sparkles,
+  BarChart3,
 } from "lucide-react";
 import { requireUser } from "@/lib/session-guard";
 import { logoutAction } from "./actions";
@@ -20,6 +21,7 @@ const NAV = [
   { href: "/dashboard/security", label: "보안·QR 관리", icon: ShieldCheck },
   { href: "/dashboard/history", label: "열람 이력", icon: History },
   { href: "/dashboard/billing", label: "구독", icon: Sparkles },
+  { href: "/dashboard/analytics", label: "방문자 통계", icon: BarChart3 },
   { href: "/dashboard/privacy", label: "내 데이터", icon: Database },
   { href: "/card/print", label: "카드 인쇄", icon: Printer },
   { href: "/card/wallpaper", label: "잠금화면 배경", icon: Smartphone },
