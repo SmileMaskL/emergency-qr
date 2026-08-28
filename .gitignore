@@ -48,3 +48,6 @@ next-env.d.ts
 # app logs (see ERROR_LOG.md for the human-curated dev/build error log)
 /logs/*.log
 
+
+.vercel
+.env*
