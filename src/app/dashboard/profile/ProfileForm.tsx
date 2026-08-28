@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { ShieldCheck, KeyRound, Save } from "lucide-react";
 import { updateProfileAction, type FormState } from "../actions";
 
 const initialState: FormState = {};
@@ -26,9 +27,14 @@ export default function ProfileForm({ defaults }: { defaults: ProfileDefaults })
 
   return (
     <form action={formAction} className="space-y-6">
-      <section className="space-y-3 rounded-xl border border-neutral-200 p-4">
-        <h2 className="font-semibold">1단계 정보 — 누구나 스캔 시 바로 확인 (PIN 불필요)</h2>
-        <p className="text-xs text-neutral-500">
+      <section className="surface-card space-y-3 p-6">
+        <div className="flex items-center gap-2">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-green-100 text-green-700 dark:bg-green-950/40 dark:text-green-400">
+            <ShieldCheck className="h-4 w-4" />
+          </span>
+          <h2 className="font-bold">1단계 정보 — 누구나 스캔 시 바로 확인 (PIN 불필요)</h2>
+        </div>
+        <p className="text-xs text-[var(--muted)]">
           응급상황에서 발견자·구급대원이 즉시 알아야 할 최소한의 정보만 넣어주세요.
         </p>
         <Field label="카드에 표시할 이름" name="displayName" defaultValue={defaults.displayName} required />
@@ -45,9 +51,14 @@ export default function ProfileForm({ defaults }: { defaults: ProfileDefaults })
         <Field label="법정대리인 연락처 (미성년자인 경우)" name="guardianContact" defaultValue={defaults.guardianContact} />
       </section>
 
-      <section className="space-y-3 rounded-xl border border-neutral-200 p-4">
-        <h2 className="font-semibold">2단계 정보 — PIN 입력 후에만 확인 가능</h2>
-        <p className="text-xs text-neutral-500">
+      <section className="surface-card space-y-3 p-6">
+        <div className="flex items-center gap-2">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+            <KeyRound className="h-4 w-4" />
+          </span>
+          <h2 className="font-bold">2단계 정보 — PIN 입력 후에만 확인 가능</h2>
+        </div>
+        <p className="text-xs text-[var(--muted)]">
           상세 병력 등 더 민감한 정보입니다. PIN은 보안·QR 관리 메뉴에서 발급하세요.
         </p>
         <Field label="상세 병력 / 특이사항" name="fullHistory" defaultValue={defaults.fullHistory} textarea rows={5} />
@@ -56,17 +67,22 @@ export default function ProfileForm({ defaults }: { defaults: ProfileDefaults })
       </section>
 
       {state.error && (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>
+        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-400">
+          {state.error}
+        </p>
       )}
       {state.success && (
-        <p className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">{state.success}</p>
+        <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700 dark:bg-green-950/40 dark:text-green-400">
+          {state.success}
+        </p>
       )}
 
       <button
         type="submit"
         disabled={pending}
-        className="rounded-lg bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+        className="btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
       >
+        <Save className="h-4 w-4" />
         {pending ? "저장 중..." : "저장"}
       </button>
     </form>
@@ -90,21 +106,21 @@ function Field({
 }) {
   return (
     <label className="block text-sm">
-      <span className="mb-1 block font-medium text-neutral-700">{label}</span>
+      <span className="mb-1.5 block font-medium">{label}</span>
       {textarea ? (
         <textarea
           name={name}
           defaultValue={defaultValue}
           rows={rows}
           required={required}
-          className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-900 focus:outline-none"
+          className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-sm outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-soft)]"
         />
       ) : (
         <input
           name={name}
           defaultValue={defaultValue}
           required={required}
-          className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-900 focus:outline-none"
+          className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-sm outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-soft)]"
         />
       )}
     </label>

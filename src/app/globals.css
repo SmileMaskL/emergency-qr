@@ -1,26 +1,96 @@
 @import "tailwindcss";
+@import "pretendard/dist/web/variable/pretendardvariable.css";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f7f8fb;
+  --surface: #ffffff;
+  --foreground: #14161c;
+  --muted: #6b7280;
+  --border: #e6e8ee;
+  --brand: #dc2626;
+  --brand-dark: #b91c1c;
+  --brand-soft: #fef2f2;
+  --accent: #4338ca;
+  --accent-soft: #eef2ff;
+  --shadow-sm: 0 1px 2px rgba(20, 22, 28, 0.04), 0 1px 1px rgba(20, 22, 28, 0.03);
+  --shadow-md: 0 8px 24px -8px rgba(20, 22, 28, 0.14), 0 2px 6px -2px rgba(20, 22, 28, 0.06);
+  --shadow-lg: 0 24px 48px -16px rgba(20, 22, 28, 0.22), 0 8px 16px -8px rgba(20, 22, 28, 0.1);
+  --radius-md: 14px;
+  --radius-lg: 20px;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: "Pretendard Variable", var(--font-geist-sans), -apple-system, BlinkMacSystemFont,
+    "Malgun Gothic", sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0b0c10;
+    --surface: #16181f;
+    --foreground: #f1f2f5;
+    --muted: #9aa0ab;
+    --border: #262933;
+    --brand-soft: #2a1414;
+    --accent-soft: #1c1f34;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 8px 24px -8px rgba(0, 0, 0, 0.5), 0 2px 6px -2px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 24px 48px -16px rgba(0, 0, 0, 0.6);
   }
+}
+
+* {
+  border-color: var(--border);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+.bg-hero-gradient {
+  background:
+    radial-gradient(1200px 480px at 15% -10%, var(--accent-soft) 0%, transparent 60%),
+    radial-gradient(900px 420px at 100% 0%, var(--brand-soft) 0%, transparent 55%),
+    var(--background);
+}
+
+.surface-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.surface-card--hover:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--brand) 25%, var(--border));
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, var(--brand) 0%, var(--brand-dark) 100%);
+  box-shadow: 0 6px 16px -6px rgba(220, 38, 38, 0.5);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 10px 22px -6px rgba(220, 38, 38, 0.55);
+  transform: translateY(-1px);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+@media print {
+  .bg-hero-gradient {
+    background: white !important;
+  }
 }

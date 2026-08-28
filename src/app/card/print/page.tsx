@@ -11,8 +11,10 @@ export default async function PrintCardPage() {
 
   if (!card || !profile) {
     return (
-      <main className="mx-auto max-w-md px-4 py-10 text-sm text-neutral-500">
-        먼저 대시보드에서 의료정보를 입력해야 카드를 인쇄할 수 있습니다.
+      <main className="bg-hero-gradient flex-1 px-4 py-10">
+        <div className="surface-card mx-auto max-w-md p-6 text-sm text-[var(--muted)]">
+          먼저 대시보드에서 의료정보를 입력해야 카드를 인쇄할 수 있습니다.
+        </div>
       </main>
     );
   }
@@ -27,11 +29,12 @@ export default async function PrintCardPage() {
   const contact1Phone = decryptOptional(profile.contact1PhoneEnc);
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8">
-      <div className="mb-4 flex items-center justify-between print:hidden">
+    <main className="bg-hero-gradient flex-1 px-4 py-8">
+      <div className="mx-auto max-w-3xl">
+      <div className="surface-card mb-6 flex items-center justify-between p-5 print:hidden">
         <div>
-          <h1 className="text-xl font-bold">카드 인쇄</h1>
-          <p className="text-sm text-neutral-500">
+          <h1 className="text-2xl font-bold">카드 인쇄</h1>
+          <p className="text-sm text-[var(--muted)]">
             QR을 스캔하지 않아도 카드 자체에 핵심 정보가 글자로 인쇄됩니다. 지갑 크기로 잘라 소지하세요.
           </p>
         </div>
@@ -72,10 +75,11 @@ export default async function PrintCardPage() {
         </div>
       </div>
 
-      <p className="mt-6 text-xs text-neutral-400 print:hidden">
+      <p className="mt-6 text-xs text-[var(--muted)] print:hidden">
         QR을 분실하거나 유출되었다고 생각되면 보안·QR 관리 메뉴에서 재발급하세요. 재발급하면 이
         카드는 즉시 작동하지 않습니다.
       </p>
+      </div>
     </main>
   );
 }

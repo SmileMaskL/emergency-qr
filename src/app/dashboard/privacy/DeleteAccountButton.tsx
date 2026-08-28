@@ -11,7 +11,7 @@ export default function DeleteAccountButton() {
     return (
       <button
         onClick={() => setConfirming(true)}
-        className="rounded-md border border-red-300 px-4 py-2 text-sm font-medium text-red-700"
+        className="rounded-xl border border-red-300 bg-white px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50 dark:border-red-900 dark:bg-transparent dark:text-red-400 dark:hover:bg-red-950/40"
       >
         계정 및 모든 데이터 삭제
       </button>
@@ -27,14 +27,14 @@ export default function DeleteAccountButton() {
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+          className="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-red-600/20 transition hover:bg-red-700 disabled:opacity-50"
         >
           {pending ? "삭제 중..." : "네, 삭제합니다"}
         </button>
         <button
           type="button"
           onClick={() => setConfirming(false)}
-          className="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium"
+          className="rounded-xl border border-[var(--border)] px-4 py-2.5 text-sm font-semibold"
         >
           취소
         </button>

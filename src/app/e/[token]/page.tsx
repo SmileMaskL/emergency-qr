@@ -19,11 +19,13 @@ export default async function EmergencyViewPage({
 
   if (!card || !card.active || !card.user.profile) {
     return (
-      <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-4 text-center">
-        <p className="text-lg font-semibold">이 응급정보 카드는 현재 이용할 수 없습니다.</p>
-        <p className="mt-2 text-sm text-neutral-500">
-          링크가 잘못되었거나, 소유자가 카드를 비활성화했거나 삭제했습니다.
-        </p>
+      <main className="flex min-h-screen items-center justify-center bg-neutral-100 px-4 dark:bg-neutral-950">
+        <div className="surface-card max-w-md p-8 text-center">
+          <p className="text-lg font-semibold">이 응급정보 카드는 현재 이용할 수 없습니다.</p>
+          <p className="mt-2 text-sm text-[var(--muted)]">
+            링크가 잘못되었거나, 소유자가 카드를 비활성화했거나 삭제했습니다.
+          </p>
+        </div>
       </main>
     );
   }
@@ -46,9 +48,9 @@ export default async function EmergencyViewPage({
   const guardianContact = decryptOptional(profile.guardianContactEnc);
 
   return (
-    <main className="mx-auto min-h-screen max-w-md px-4 py-8">
-      <div className="rounded-2xl border-4 border-red-600 p-5">
-        <div className="mb-3 flex items-center gap-2 text-red-700">
+    <main className="flex min-h-screen justify-center bg-neutral-100 px-4 py-8 dark:bg-neutral-950">
+      <div className="h-fit w-full max-w-md rounded-2xl border-4 border-red-600 bg-white p-5 shadow-xl dark:bg-neutral-900">
+        <div className="mb-3 flex items-center gap-2 text-red-700 dark:text-red-400">
           <span aria-hidden className="text-2xl">⚕</span>
           <h1 className="text-lg font-extrabold">응급 의료정보 / EMERGENCY MEDICAL INFO</h1>
         </div>
@@ -67,7 +69,7 @@ export default async function EmergencyViewPage({
 
         {card.pinHash && <Tier2Unlock token={token} />}
 
-        <p className="mt-6 border-t border-neutral-200 pt-3 text-xs text-neutral-400">
+        <p className="mt-6 border-t border-neutral-200 pt-3 text-xs text-neutral-400 dark:border-neutral-800">
           이 페이지 열람은 카드 소유자에게 자동으로 알림이 전송됩니다. First responder: this
           page was auto-generated from a QR/NFC tag and the owner has been notified of this view.
         </p>

@@ -25,7 +25,10 @@ export default async function ProfilePage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-xl font-bold">의료정보 입력</h1>
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold">의료정보 입력</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">응급 카드에 표시될 정보를 관리하세요.</p>
+      </div>
       <ProfileForm defaults={defaults} />
     </div>
   );
