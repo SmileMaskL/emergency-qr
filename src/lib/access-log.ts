@@ -36,6 +36,7 @@ export async function recordCardAccess(params: {
       tier,
       accessedAt: now,
       plan,
+      telegramChatId: card.telegramChatId,
     });
   }
 }

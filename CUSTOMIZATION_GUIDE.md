@@ -61,6 +61,7 @@
 | `RESEND_API_KEY` | 접근 알림 이메일 발송(Pro 플랜) | [3. 접근 알림](#알림) 참고, 비워두면 로그만 남김 |
 | `TOSS_SECRET_KEY` / `NEXT_PUBLIC_TOSS_CLIENT_KEY` | 구독 결제(Toss Payments) | [12. 결제(구독) 연동](#12-결제구독-연동) 참고, 테스트 키만 사용 중 |
 | `CRON_SECRET` | 매일 자동 재청구(Vercel Cron) 인증 | [12. 결제(구독) 연동](#12-결제구독-연동) 참고 |
+| `TELEGRAM_BOT_TOKEN` / `TELEGRAM_BOT_USERNAME` / `TELEGRAM_WEBHOOK_SECRET` | 텔레그램 접근 알림 | [3. 접근 알림](#알림) 참고 |
 | `NEXT_PUBLIC_APP_URL` | QR코드에 인코딩될 기준 URL | 실제 배포 도메인(예: `https://your-domain.com`)으로 변경. **이걸 안 바꾸면 운영 QR이 localhost를 가리킵니다.** |
 
 ## 2. 암호화 키 교체(재암호화)가 필요할 때
@@ -74,19 +75,33 @@
 아직 만들어져 있지 않으니, 실제로 키를 교체할 시점에 `scripts/reencrypt.mjs` 같은 이름으로
 추가하세요.
 
-## 3. 접근 알림(이메일/SMS/카카오) 연동 {#알림}
+## 3. 접근 알림(이메일/텔레그램/SMS/카카오) 연동 {#알림}
 
-파일: [src/lib/notify.ts](src/lib/notify.ts) 함수 `notifyOwnerOfAccess`
+파일: [src/lib/notify.ts](src/lib/notify.ts) (`notifyOwnerOfAccess`, `notifySubscriptionEvent`)
 
-**이메일은 실제로 연동되어 있습니다** (2026-08-28) — [Resend](https://resend.com)를 통해
-Pro 플랜 사용자에게만 실제 이메일이 발송됩니다. Free 플랜은 로그만 남습니다(의도된
-동작, `BUSINESS_MODEL.md`의 요금제 표 참고). 켜려면:
+**이메일과 텔레그램 둘 다 실제로 연동되어 있습니다** (2026-08-28) — 둘 다 Pro 플랜
+사용자에게만 실제 발송되고, Free 플랜은 로그만 남습니다(의도된 동작,
+`BUSINESS_MODEL.md`의 요금제 표 참고).
 
+**이메일**: [Resend](https://resend.com)
 1. https://resend.com 무료 가입 (개인, 카드 등록 불필요) → API Keys에서 키 발급
 2. `.env`(로컬) 또는 Vercel 환경변수(운영)에 `RESEND_API_KEY` 설정
 3. 도메인 인증 없이 테스트하려면 `NOTIFY_FROM_EMAIL`을 비워두면 Resend의 공용 발신 주소
    (`onboarding@resend.dev`)로 자동 발송됩니다. 실제 서비스에서는 본인 도메인을 Resend에
    인증하고 `NOTIFY_FROM_EMAIL`을 그 주소로 설정하세요.
+
+**텔레그램** (이메일을 잘 안 보는 사용자를 위한 대안 — 완전 무료, 사업자등록 불필요):
+1. 텔레그램에서 `@BotFather` → `/newbot` → 봇 이름/아이디 정하기 → 토큰 발급
+2. `TELEGRAM_BOT_TOKEN`(발급받은 토큰), `TELEGRAM_BOT_USERNAME`(봇 아이디, `@` 제외) 설정
+3. 웹훅 등록 (최초 1회, 로컬 아무 터미널에서):
+   ```bash
+   curl "https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://<도메인>/api/telegram/webhook"
+   ```
+4. 사용자는 대시보드 "보안·QR 관리"에서 안내되는 코드를 봇에게 `/start <코드>`로 보내면
+   연동됨 — [src/app/api/telegram/webhook/route.ts](src/app/api/telegram/webhook/route.ts)가
+   `EmergencyCard.telegramLinkCode`로 사용자를 찾아 `telegramChatId`를 저장합니다.
+5. 여러 도메인(로컬/스테이징/운영)을 오가며 테스트한다면, `setWebhook`은 마지막으로 등록한
+   URL 하나만 유효합니다 — 운영 배포 후에는 운영 도메인으로 다시 등록하세요.
 
 **SMS와 카카오톡 알림톡은 아직 연동되어 있지 않습니다** — 둘 다 아래 이유로 개인
 사업자등록 전에는 사실상 막혀 있습니다:
@@ -238,12 +253,18 @@ SMOKE_BASE_URL=https://emergency-medical-qr.vercel.app npm run smoke
 2. Vercel 환경변수의 `TOSS_SECRET_KEY`/`NEXT_PUBLIC_TOSS_CLIENT_KEY`를 라이브 키로 교체
 3. 코드는 그대로 두면 됩니다 — 테스트/라이브 전환은 키만 바꾸면 됩니다.
 
-**정기 재청구(매달 자동 갱신) — 2026-08-28 추가됨**: 매일 새벽 3시(UTC), Vercel Cron이
+**정기 재청구 + 결제 실패 재시도(dunning) — 2026-08-28 추가됨**: 매일 새벽 3시(UTC),
+Vercel Cron이
 [src/app/api/cron/charge-subscriptions/route.ts](src/app/api/cron/charge-subscriptions/route.ts)를
-호출해서 `currentPeriodEnd`가 지난 활성 Pro 구독을 찾아 자동으로 재청구합니다
-(`vercel.json`의 `crons` 설정, Vercel Hobby 무료 티어 한도 내에서 하루 1번). 카드가
-거절되면 구독 상태를 `past_due`로 바꾸기만 하고, 자동 다운그레이드나 재시도(dunning)
-로직은 없습니다 — 결제 실패가 쌓이면 수동으로 확인하세요.
+호출해서 `currentPeriodEnd`가 지난 Pro 구독을 재청구합니다 (`vercel.json`의 `crons` 설정,
+Vercel Hobby 무료 티어 한도 내에서 하루 1번). 결제가 실패하면:
+- 1~2번째 실패: 상태를 `past_due`로 바꾸고 2일 뒤 재시도하도록 예약, 이메일/텔레그램으로
+  "결제 실패, N일 후 재시도" 알림 발송
+- 3번째 실패: `plan`을 `free`로, 상태를 `canceled`로 자동 전환(다운그레이드) + 알림 발송
+
+재시도 횟수·간격은 `route.ts` 상단의 `MAX_ATTEMPTS`/`RETRY_DAYS` 상수로 조절하세요.
+자동 다운그레이드 이후 사용자가 다시 결제하려면 `/dashboard/billing`에서 새로 시작하면
+됩니다(기존 `tossBillingKey`가 남아있어 카드 재등록 없이 바로 결제됨).
 
 호출 인증은 `CRON_SECRET` 환경변수로 합니다 — Vercel이 자체 크론 호출 시 자동으로
 `Authorization: Bearer $CRON_SECRET` 헤더를 붙여줍니다(Vercel 공식 컨벤션). 로컬에서

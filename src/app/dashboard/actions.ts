@@ -157,9 +157,10 @@ export async function deleteAccountAction(_prevState: FormState, _formData: Form
 }
 
 // Downgrades to Free at the end of the current paid period rather than
-// refunding — no code here actually cancels the card on Toss's side (no
-// further charge attempts happen anyway since we don't have a recurring
-// charge scheduler yet, see CUSTOMIZATION_GUIDE.md "결제(구독)").
+// refunding. Setting status to "canceled" (not touching plan/currentPeriodEnd)
+// is what the daily cron (src/app/api/cron/charge-subscriptions/route.ts)
+// checks to skip this subscription for renewal — no separate "cancel on
+// Toss's side" call is needed since we're the ones deciding whether to charge.
 export async function cancelSubscriptionAction(
   _prevState: FormState,
   _formData: FormData
@@ -171,4 +172,17 @@ export async function cancelSubscriptionAction(
   });
   revalidatePath("/dashboard/billing");
   return { success: "구독이 취소되었습니다. 만료일까지는 Pro 기능을 계속 이용할 수 있습니다." };
+}
+
+export async function unlinkTelegramAction(
+  _prevState: FormState,
+  _formData: FormData
+): Promise<FormState> {
+  const user = await requireUser();
+  await prisma.emergencyCard.update({
+    where: { userId: user.id },
+    data: { telegramChatId: null },
+  });
+  revalidatePath("/dashboard/security");
+  return { success: "텔레그램 연동이 해제되었습니다." };
 }

@@ -7,6 +7,34 @@
 
 ---
 
+## 2026-08-28 — `npx prisma migrate dev`가 항상 "non-interactive environment" 에러로 실패
+
+- **언제**: 스키마에 새 컬럼(`EmergencyCard.telegramLinkCode` 등)을 추가하고 마이그레이션을
+  만들려던 중
+- **에러 메시지**:
+  ```
+  ⚠️  Warnings for the current datasource:
+    • A unique constraint covering the columns `[telegramLinkCode]` on the table
+      `EmergencyCard` will be added. If there are existing duplicate values, this will fail.
+
+  Error: Prisma Migrate has detected that the environment is non-interactive, which is not supported.
+  ```
+- **원인**: `prisma migrate dev`는 스키마 변경에 "데이터 손실 가능성" 등 경고가 하나라도
+  있으면 사용자에게 Y/N으로 확인받는 대화형 명령인데, 이 개발 환경(Claude Code가 명령을
+  실행하는 셸)은 TTY가 없어서 그 확인을 받을 수 없음. `echo "y" | ...`로 표준입력을
+  흘려보내도 안 됨 — Prisma가 TTY 존재 여부 자체를 체크해서 아예 시작을 거부함.
+  `--create-only` 플래그를 줘도 동일하게 막힘.
+- **해결 방법**: `prisma migrate dev` 대신 마이그레이션 SQL 파일을 직접 작성함 —
+  `prisma/migrations/<타임스탬프>_<이름>/migration.sql`을 기존 마이그레이션 파일 형식과
+  동일하게 손으로 작성한 뒤, `npx prisma migrate deploy`(비대화형, 대기 중인 마이그레이션을
+  그냥 적용함)로 적용하고 `npx prisma generate`로 클라이언트를 재생성. 새 컬럼은 nullable로
+  추가해서(`String?`) 기존 행과의 충돌 여지를 아예 없앰.
+- **재발 방지**: 이 프로젝트(또는 이 개발 환경)에서 스키마를 바꿀 땐 처음부터
+  `migrate dev`를 시도하지 말고, 직접 SQL 마이그레이션 파일을 작성 → `migrate deploy`
+  순서로 진행할 것.
+
+---
+
 ## 2026-08-28 — 배포된 사이트에서 `/dashboard/logs`만 계속 404
 
 - **언제**: Vercel + Neon으로 처음 배포한 뒤, 라이브 사이트에서 전체 기능을 스모크

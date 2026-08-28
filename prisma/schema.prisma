@@ -95,6 +95,13 @@ model EmergencyCard {
 
   notifyOnAccess Boolean @default(true)
 
+  // Telegram linking (free, no business registration needed, unlike Kakao
+  // AlimTalk/SMS — see CUSTOMIZATION_GUIDE.md "접근 알림"). telegramLinkCode
+  // is shown to the owner to send to the bot; telegramChatId is set once
+  // they do, by src/app/api/telegram/webhook/route.ts.
+  telegramLinkCode String? @unique @default(cuid())
+  telegramChatId   String?
+
   createdAt DateTime  @default(now())
   rotatedAt DateTime?
 
@@ -114,7 +121,13 @@ model Subscription {
   tossCustomerKey String  @unique // random id we generate, sent to Toss (not the user's real identity)
   tossBillingKey  String? // returned by Toss after card registration; used to charge later
 
-  currentPeriodEnd DateTime? // Pro access valid until this date
+  currentPeriodEnd DateTime? // Pro access valid until this date; also doubles as "next retry at" while past_due
+
+  // Dunning: incremented on each failed renewal charge by
+  // src/app/api/cron/charge-subscriptions/route.ts. Resets to 0 on any
+  // successful charge. At 3 consecutive failures, the subscription is
+  // downgraded to Free instead of retried again.
+  failedAttempts Int @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

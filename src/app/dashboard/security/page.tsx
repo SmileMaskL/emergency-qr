@@ -1,4 +1,4 @@
-import { Power, KeyRound, BellRing, RotateCcw } from "lucide-react";
+import { Power, KeyRound, BellRing, RotateCcw, Send } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/session-guard";
 import {
@@ -7,6 +7,7 @@ import {
   RotateTokenButton,
   ToggleActiveButton,
   ToggleNotifyButton,
+  UnlinkTelegramButton,
 } from "./SecurityControls";
 
 export default async function SecurityPage() {
@@ -40,8 +41,42 @@ export default async function SecurityPage() {
       <SectionCard icon={BellRing} tone="accent" title="접근 알림">
         <p className="text-sm text-[var(--muted)]">
           카드가 열람될 때마다 알림을 받습니다 (개발 환경: logs/access-notifications.log 기록).
+          실제 이메일/텔레그램 발송은 Pro 플랜에서만 동작합니다.
         </p>
         <ToggleNotifyButton enabled={card.notifyOnAccess} />
+      </SectionCard>
+
+      <SectionCard icon={Send} tone="accent" title="텔레그램 알림 (실시간, 이메일 대신)">
+        {card.telegramChatId ? (
+          <>
+            <p className="text-sm text-green-700 dark:text-green-400">✅ 연동됨 — 알림이 텔레그램으로 전송됩니다.</p>
+            <UnlinkTelegramButton />
+          </>
+        ) : (
+          <>
+            <p className="text-sm text-[var(--muted)]">
+              이메일을 잘 안 보신다면 텔레그램으로 실시간 알림을 받으세요. 아래 순서대로
+              진행하면 30초면 끝납니다.
+            </p>
+            <ol className="list-decimal space-y-1 pl-5 text-sm">
+              <li>
+                텔레그램에서 봇 검색:{" "}
+                <span className="font-mono font-semibold">
+                  {process.env.TELEGRAM_BOT_USERNAME
+                    ? `@${process.env.TELEGRAM_BOT_USERNAME}`
+                    : "(관리자가 아직 봇을 설정하지 않았습니다)"}
+                </span>
+              </li>
+              <li>
+                봇과의 대화창에서 아래 코드를 그대로 전송:
+                <div className="mt-1 rounded-lg bg-[var(--background)] px-3 py-2 font-mono text-sm">
+                  /start {card.telegramLinkCode}
+                </div>
+              </li>
+              <li>&quot;연동 완료&quot; 답장이 오면 끝입니다.</li>
+            </ol>
+          </>
+        )}
       </SectionCard>
 
       <SectionCard icon={RotateCcw} tone="danger" title="QR코드 재발급">

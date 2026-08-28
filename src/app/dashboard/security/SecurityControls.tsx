@@ -7,6 +7,7 @@ import {
   rotateTokenAction,
   toggleCardActiveAction,
   toggleNotifyAction,
+  unlinkTelegramAction,
   type FormState,
 } from "../actions";
 
@@ -85,6 +86,18 @@ export function ToggleNotifyButton({ enabled }: { enabled: boolean }) {
       <button type="submit" disabled={pending} className={secondaryBtn}>
         {enabled ? "접근 알림 끄기" : "접근 알림 켜기"}
       </button>
+    </form>
+  );
+}
+
+export function UnlinkTelegramButton() {
+  const [state, formAction, pending] = useActionState(unlinkTelegramAction, {} as FormState);
+  return (
+    <form action={formAction} className="space-y-2">
+      <button type="submit" disabled={pending} className={secondaryBtn}>
+        텔레그램 연동 해제
+      </button>
+      {state.success && <p className="text-xs text-[var(--muted)]">{state.success}</p>}
     </form>
   );
 }
