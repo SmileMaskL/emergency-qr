@@ -3,6 +3,9 @@
 QR코드/NFC/휴대폰 잠금화면 하나로 지병·복용약·알레르기·비상연락처를 응급상황에서
 안전하게 공유하는 서비스입니다.
 
+**배포 주소**: https://emergency-medical-qr.vercel.app (Vercel Hobby 무료 티어 +
+Neon Postgres 무료 티어, `master` 브랜치에 푸시하면 자동 배포됨)
+
 ## 왜 이 프로젝트인가
 
 "응급상황 대비 디지털 신분증" 아이디어는 두 가지 뻔한 약점이 있습니다 — (1) 의료정보라는
@@ -24,14 +27,19 @@ QR코드/NFC/휴대폰 잠금화면 하나로 지병·복용약·알레르기·�
 
 ## 기술 스택
 
-Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Prisma 6.19.3 (SQLite 로컬) ·
-jose(JWT) 기반 커스텀 세션 인증 · bcryptjs · qrcode
+Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Prisma 6.19.3 (Postgres, Neon 무료
+티어) · jose(JWT) 기반 커스텀 세션 인증 · bcryptjs · qrcode
 
 ## 시작하기
 
+이 저장소를 새로 clone했다면 `.env`는 git에 포함되어 있지 않으므로 직접 만들어야 합니다.
+`.env.example`을 복사해서 `.env`로 만들고, [Neon](https://neon.tech)에서 무료 Postgres
+프로젝트를 만들어 연결 문자열(`DATABASE_URL`, `DIRECT_URL`)을 채워 넣으세요 — 자세한 안내는
+[CUSTOMIZATION_GUIDE.md](CUSTOMIZATION_GUIDE.md) 1번 참고.
+
 ```bash
 npm install
-npx prisma migrate dev   # 최초 1회, SQLite DB 생성
+npx prisma migrate dev   # 최초 1회, DB에 테이블 생성
 npm run dev
 ```
 
@@ -42,8 +50,7 @@ npm run dev
 > Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 > ```
 
-http://localhost:3000 접속. `.env`는 이미 로컬 개발용 값으로 채워져 있습니다 (배포 전
-필수 교체 항목은 [CUSTOMIZATION_GUIDE.md](CUSTOMIZATION_GUIDE.md) 1번 참고).
+http://localhost:3000 접속.
 
 ## 문서
 
