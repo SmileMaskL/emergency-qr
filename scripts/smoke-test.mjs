@@ -1,6 +1,6 @@
 import { chromium } from "playwright";
 
-const BASE = "http://localhost:3000";
+const BASE = process.env.SMOKE_BASE_URL ?? "http://localhost:3000";
 const email = `test${Date.now()}@example.com`;
 const password = "testpass123";
 
@@ -73,7 +73,7 @@ const afterUnlock = await anonPage.locator("main").innerText();
 assert(afterUnlock.includes("2020년 당뇨 진단"), "tier2 fullHistory visible after correct PIN");
 
 // 7. Check access logs from owner side
-await page.goto(`${BASE}/dashboard/logs`);
+await page.goto(`${BASE}/dashboard/history`);
 const rowCount = await page.locator("tbody tr").count();
 assert(rowCount >= 2, `access log has ${rowCount} entries (expect >=2 for tier1+tier2 views)`);
 

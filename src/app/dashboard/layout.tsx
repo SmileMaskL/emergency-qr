@@ -6,7 +6,7 @@ const NAV = [
   { href: "/dashboard", label: "개요" },
   { href: "/dashboard/profile", label: "의료정보 입력" },
   { href: "/dashboard/security", label: "보안·QR 관리" },
-  { href: "/dashboard/logs", label: "열람 이력" },
+  { href: "/dashboard/history", label: "열람 이력" },
   { href: "/dashboard/privacy", label: "내 데이터" },
   { href: "/card/print", label: "카드 인쇄" },
   { href: "/card/wallpaper", label: "잠금화면 배경" },
