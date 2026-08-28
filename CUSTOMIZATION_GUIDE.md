@@ -60,6 +60,7 @@
 | `DATABASE_URL` / `DIRECT_URL` | Postgres(Neon) 연결 문자열 | 운영은 Vercel에 이미 설정됨. 새 환경에서 셋업할 땐 6번 "DB / Prisma" 섹션 참고. |
 | `RESEND_API_KEY` | 접근 알림 이메일 발송(Pro 플랜) | [3. 접근 알림](#알림) 참고, 비워두면 로그만 남김 |
 | `TOSS_SECRET_KEY` / `NEXT_PUBLIC_TOSS_CLIENT_KEY` | 구독 결제(Toss Payments) | [12. 결제(구독) 연동](#12-결제구독-연동) 참고, 테스트 키만 사용 중 |
+| `CRON_SECRET` | 매일 자동 재청구(Vercel Cron) 인증 | [12. 결제(구독) 연동](#12-결제구독-연동) 참고 |
 | `NEXT_PUBLIC_APP_URL` | QR코드에 인코딩될 기준 URL | 실제 배포 도메인(예: `https://your-domain.com`)으로 변경. **이걸 안 바꾸면 운영 QR이 localhost를 가리킵니다.** |
 
 ## 2. 암호화 키 교체(재암호화)가 필요할 때
@@ -217,7 +218,7 @@ SMOKE_BASE_URL=https://emergency-medical-qr.vercel.app npm run smoke
 5. ⬜ [src/lib/consent-text.ts](src/lib/consent-text.ts) 법률 검토 — 아직 안 함, 실제 사용자 받기 전 필수
 6. ⬜ [src/lib/rate-limit.ts](src/lib/rate-limit.ts) — 지금은 무료 티어 단일 인스턴스라 괜찮지만, 트래픽이 늘면 Redis 기반으로 교체
 7. ✅ `npm run build` 빌드 확인, `npm run smoke` 로컬/라이브 둘 다 통과 확인
-8. 🟡 결제(구독) — 테스트 모드 흐름 완성, 실제 결제를 받으려면 [12번](#12-결제구독-연동) 참고
+8. ✅ 결제(구독) — 테스트 키 연결 + 매일 자동 재청구 Cron까지 완성. 실제 결제를 받으려면 [12번](#12-결제구독-연동)의 라이브 키 전환 절차 참고
 
 ## 12. 결제(구독) 연동
 
@@ -237,11 +238,19 @@ SMOKE_BASE_URL=https://emergency-medical-qr.vercel.app npm run smoke
 2. Vercel 환경변수의 `TOSS_SECRET_KEY`/`NEXT_PUBLIC_TOSS_CLIENT_KEY`를 라이브 키로 교체
 3. 코드는 그대로 두면 됩니다 — 테스트/라이브 전환은 키만 바꾸면 됩니다.
 
-**아직 구현 안 된 부분(중요)**: 매달 자동으로 카드에서 재청구하는 **정기 스케줄러가
-없습니다.** 지금은 최초 결제(빌링키 발급 + 첫 달 청구)까지만 자동이고, `currentPeriodEnd`
-이후 갱신은 수동입니다. 실제 서비스로 키우려면 Vercel Cron(무료 티어 한도 내에서 가능,
-[vercel.com/docs/cron-jobs](https://vercel.com/docs/cron-jobs))이나 별도 스케줄러로
-`chargeBillingKey`를 주기적으로 호출하는 로직을 추가하세요.
+**정기 재청구(매달 자동 갱신) — 2026-08-28 추가됨**: 매일 새벽 3시(UTC), Vercel Cron이
+[src/app/api/cron/charge-subscriptions/route.ts](src/app/api/cron/charge-subscriptions/route.ts)를
+호출해서 `currentPeriodEnd`가 지난 활성 Pro 구독을 찾아 자동으로 재청구합니다
+(`vercel.json`의 `crons` 설정, Vercel Hobby 무료 티어 한도 내에서 하루 1번). 카드가
+거절되면 구독 상태를 `past_due`로 바꾸기만 하고, 자동 다운그레이드나 재시도(dunning)
+로직은 없습니다 — 결제 실패가 쌓이면 수동으로 확인하세요.
+
+호출 인증은 `CRON_SECRET` 환경변수로 합니다 — Vercel이 자체 크론 호출 시 자동으로
+`Authorization: Bearer $CRON_SECRET` 헤더를 붙여줍니다(Vercel 공식 컨벤션). 로컬에서
+수동 테스트하려면:
+```bash
+curl -H "Authorization: Bearer <CRON_SECRET 값>" http://localhost:3000/api/cron/charge-subscriptions
+```
 
 **Free/Pro 기능 차이**: 지금은 딱 하나 — 접근 알림 실제 이메일 발송 여부([3번](#알림))만
 플랜에 따라 갈립니다. 다른 기능(가족 계정, 무제한 QR 재발급 등 `BUSINESS_MODEL.md`에 적힌
