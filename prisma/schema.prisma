@@ -19,9 +19,10 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  consent Consent?
-  profile MedicalProfile?
-  card    EmergencyCard?
+  consent      Consent?
+  profile      MedicalProfile?
+  card         EmergencyCard?
+  subscription Subscription?
 }
 
 // PIPA(개인정보보호법) Art.15/17/22/23 compliance record.
@@ -98,6 +99,25 @@ model EmergencyCard {
   rotatedAt DateTime?
 
   accessLogs AccessLog[]
+}
+
+// Toss Payments 정기결제(빌링) 연동 — TEST MODE ONLY until a real merchant account
+// exists. See CUSTOMIZATION_GUIDE.md "결제(구독)" section before touching this.
+model Subscription {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  plan   String @default("free") // "free" | "pro"
+  status String @default("active") // "active" | "canceled" | "past_due"
+
+  tossCustomerKey String  @unique // random id we generate, sent to Toss (not the user's real identity)
+  tossBillingKey  String? // returned by Toss after card registration; used to charge later
+
+  currentPeriodEnd DateTime? // Pro access valid until this date
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model AccessLog {

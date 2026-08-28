@@ -57,7 +57,9 @@
 | `ENCRYPTION_KEY` | 의료정보 필드 AES-256-GCM 암호화 키 | 반드시 새로 생성해서 교체. 재생성 명령은 `.env.example` 주석 참고. **이 키를 잃어버리면 저장된 모든 의료정보를 복호화할 수 없습니다.** 안전한 시크릿 매니저(1Password, AWS Secrets Manager 등)에 백업하세요. |
 | `JWT_SECRET` | 로그인 세션 서명 키 | 새로 생성해서 교체. 바꾸면 기존 로그인 세션은 모두 무효화됨(재로그인 필요). |
 | `IP_HASH_SALT_SEED` | 접근 로그 IP 해시용 시드 | 새로 생성. |
-| `DATABASE_URL` | DB 연결 문자열 | 로컬은 `file:./dev.db`(SQLite). 운영에서는 Postgres 등으로 교체 — [3. DB](#3-db--prisma) 참고. |
+| `DATABASE_URL` / `DIRECT_URL` | Postgres(Neon) 연결 문자열 | 운영은 Vercel에 이미 설정됨. 새 환경에서 셋업할 땐 6번 "DB / Prisma" 섹션 참고. |
+| `RESEND_API_KEY` | 접근 알림 이메일 발송(Pro 플랜) | [3. 접근 알림](#알림) 참고, 비워두면 로그만 남김 |
+| `TOSS_SECRET_KEY` / `NEXT_PUBLIC_TOSS_CLIENT_KEY` | 구독 결제(Toss Payments) | [12. 결제(구독) 연동](#12-결제구독-연동) 참고, 테스트 키만 사용 중 |
 | `NEXT_PUBLIC_APP_URL` | QR코드에 인코딩될 기준 URL | 실제 배포 도메인(예: `https://your-domain.com`)으로 변경. **이걸 안 바꾸면 운영 QR이 localhost를 가리킵니다.** |
 
 ## 2. 암호화 키 교체(재암호화)가 필요할 때
@@ -71,27 +73,39 @@
 아직 만들어져 있지 않으니, 실제로 키를 교체할 시점에 `scripts/reencrypt.mjs` 같은 이름으로
 추가하세요.
 
-## 3. 접근 알림(SMS/이메일) 연동 {#알림}
+## 3. 접근 알림(이메일/SMS/카카오) 연동 {#알림}
 
 파일: [src/lib/notify.ts](src/lib/notify.ts) 함수 `notifyOwnerOfAccess`
 
-지금은 스텁 상태로, 실제 발송 없이 `logs/access-notifications.log`에 기록하고
-콘솔에 출력만 합니다. 실서비스에서는 이 함수 안의 `TODO(production)` 주석 위치에 실제
-SMS/이메일 API 호출을 추가하세요.
+**이메일은 실제로 연동되어 있습니다** (2026-08-28) — [Resend](https://resend.com)를 통해
+Pro 플랜 사용자에게만 실제 이메일이 발송됩니다. Free 플랜은 로그만 남습니다(의도된
+동작, `BUSINESS_MODEL.md`의 요금제 표 참고). 켜려면:
 
-- 한국 SMS는 [Solapi](https://solapi.com) 또는 [네이버 클라우드 플랫폼 SENS](https://www.ncloud.com/product/applicationService/sens)가 흔히 쓰입니다.
-- 이메일은 [Resend](https://resend.com), [SendGrid](https://sendgrid.com) 등.
-- 호출 시점: `src/app/e/[token]/page.tsx`(1단계 열람)와
-  `src/app/api/e/[token]/tier2/route.ts`(2단계 열람) 양쪽에서
-  `recordCardAccess`([src/lib/access-log.ts](src/lib/access-log.ts))를 통해 이미 연결되어
-  있으므로, `notify.ts` 내부만 실제 provider 호출로 바꾸면 나머지 코드는 안 건드려도 됩니다.
+1. https://resend.com 무료 가입 (개인, 카드 등록 불필요) → API Keys에서 키 발급
+2. `.env`(로컬) 또는 Vercel 환경변수(운영)에 `RESEND_API_KEY` 설정
+3. 도메인 인증 없이 테스트하려면 `NOTIFY_FROM_EMAIL`을 비워두면 Resend의 공용 발신 주소
+   (`onboarding@resend.dev`)로 자동 발송됩니다. 실제 서비스에서는 본인 도메인을 Resend에
+   인증하고 `NOTIFY_FROM_EMAIL`을 그 주소로 설정하세요.
+
+**SMS와 카카오톡 알림톡은 아직 연동되어 있지 않습니다** — 둘 다 아래 이유로 개인
+사업자등록 전에는 사실상 막혀 있습니다:
+- **카카오 알림톡**: 발신 프로필 승인에 사업자등록번호가 필요합니다 (개인 불가한 경우가
+  대부분). 건당 발송 비용도 발생합니다.
+- **SMS**: Solapi/NCP SENS 등 어떤 업체를 쓰든 건당 요금(대략 20원 내외)이 발생합니다.
+
+사업자등록을 하게 되면, `notify.ts`의 `notifyOwnerOfAccess` 함수 안에 provider 호출을
+추가하면 됩니다 — 호출 시점(`src/lib/access-log.ts`의 `recordCardAccess`)은 이미
+연결되어 있으므로 `notify.ts` 내부만 바꾸면 됩니다.
 
 ## 4. 법률 검토가 필요한 부분
 
 파일: [src/lib/consent-text.ts](src/lib/consent-text.ts)
 
-회원가입 시 보여주는 약관/동의 문구(일반 동의, 민감정보 동의, 공개범위 동의, 법정대리인 동의)의
-**초안**입니다. 실제 사용자를 받기 전에 반드시 개인정보보호 전문 변호사 검토를 받으세요.
+회원가입 시 보여주는 약관/동의 문구(일반 동의, 민감정보 동의, 공개범위 동의, 법정대리인 동의)는
+개인정보보호법이 요구하는 일반적인 구조(수집항목/목적/보유기간/제3자제공/처리위탁/이용자
+권리)를 따라 작성한 **초안**입니다 — 실제 변호사 검토를 받은 것은 아닙니다.
+`PRIVACY_CONTACT_NOTICE`의 개인정보 보호책임자 이름/연락처는 placeholder이니 실제 정보로
+교체하세요. 실제 사용자를 받기 전에 반드시 개인정보보호 전문 변호사 검토를 받으세요.
 문구를 바꾸면 `CONSENT_VERSION` 상수를 올리는 것을 잊지 마세요 — 버전이 바뀌면(추후 구현 시)
 기존 회원에게 재동의를 받는 로직을 추가해야 합니다.
 
@@ -164,6 +178,8 @@ SMS/이메일 API 호출을 추가하세요.
 | 대시보드 메뉴 추가 | [src/app/dashboard/layout.tsx](src/app/dashboard/layout.tsx) `NAV` 배열 |
 | 데이터 다운로드(내보내기) 항목 추가 | [src/app/api/export/route.ts](src/app/api/export/route.ts) |
 | 계정 삭제 시 같이 지워야 할 데이터 추가 | `prisma/schema.prisma`에서 새 모델에 `onDelete: Cascade` 관계를 걸어두면 [src/app/dashboard/actions.ts](src/app/dashboard/actions.ts)의 `deleteAccountAction`(단순 `prisma.user.delete`)이 자동으로 같이 지움 — 별도 코드 수정 불필요 |
+| Pro 요금제 가격 변경 | [src/lib/toss.ts](src/lib/toss.ts) `PRO_PLAN_PRICE_KRW` |
+| Pro 전용 기능 추가(잠그기) | 해당 기능 코드에서 `prisma.subscription.findUnique({ where: { userId } })` 조회 후 `plan === "pro" && currentPeriodEnd > new Date()` 체크 추가 — 예시: [src/lib/access-log.ts](src/lib/access-log.ts)의 이메일 발송 분기 |
 
 ## 10. 테스트
 
@@ -197,7 +213,37 @@ SMOKE_BASE_URL=https://emergency-medical-qr.vercel.app npm run smoke
 1. ✅ `.env`의 모든 시크릿을 새로 생성해서 배포 환경 변수로 등록 ([1번](#1-환경변수--배포-전-필수-교체-항목)) — Vercel에 설정 완료
 2. ✅ `NEXT_PUBLIC_APP_URL`을 실제 도메인으로 설정 — `https://emergency-medical-qr.vercel.app`
 3. ✅ Postgres(Neon) 운영 DB로 전환, 마이그레이션 적용 완료
-4. ⬜ [src/lib/notify.ts](src/lib/notify.ts)에 실제 SMS/이메일 provider 연동 ([3번](#3-접근-알림smsemail-연동)) — 아직 콘솔 로그만 남기는 스텁 상태
+4. 🟡 [src/lib/notify.ts](src/lib/notify.ts) 이메일 연동 완료(Pro 플랜) — SMS/카카오는 사업자등록 전까지 보류 ([3번](#알림))
 5. ⬜ [src/lib/consent-text.ts](src/lib/consent-text.ts) 법률 검토 — 아직 안 함, 실제 사용자 받기 전 필수
 6. ⬜ [src/lib/rate-limit.ts](src/lib/rate-limit.ts) — 지금은 무료 티어 단일 인스턴스라 괜찮지만, 트래픽이 늘면 Redis 기반으로 교체
 7. ✅ `npm run build` 빌드 확인, `npm run smoke` 로컬/라이브 둘 다 통과 확인
+8. 🟡 결제(구독) — 테스트 모드 흐름 완성, 실제 결제를 받으려면 [12번](#12-결제구독-연동) 참고
+
+## 12. 결제(구독) 연동
+
+파일: [prisma/schema.prisma](prisma/schema.prisma)의 `Subscription` 모델,
+[src/lib/toss.ts](src/lib/toss.ts), [src/app/dashboard/billing/](src/app/dashboard/billing/),
+[src/app/api/billing/success/route.ts](src/app/api/billing/success/route.ts)
+
+**지금 상태(2026-08-28): 테스트 모드로 전체 흐름이 만들어져 있습니다** — 가격표
+(`/dashboard/billing`), Toss Payments 빌링(정기결제) 카드 등록 팝업, 서버 측 결제 승인·
+청구(`/api/billing/success`), 구독 상태 저장까지 동작합니다. `TOSS_SECRET_KEY`/
+`NEXT_PUBLIC_TOSS_CLIENT_KEY`가 **테스트 키**로 설정되어 있는 한 실제 돈은 전혀 오가지
+않습니다.
+
+**실제 결제(진짜 돈)를 받으려면**:
+1. 사장님 명의로 사업자등록(선택: 개인/간이과세자로도 가능) 후 Toss Payments에
+   가맹점 신청 → 심사 통과 후 **라이브 키** 발급
+2. Vercel 환경변수의 `TOSS_SECRET_KEY`/`NEXT_PUBLIC_TOSS_CLIENT_KEY`를 라이브 키로 교체
+3. 코드는 그대로 두면 됩니다 — 테스트/라이브 전환은 키만 바꾸면 됩니다.
+
+**아직 구현 안 된 부분(중요)**: 매달 자동으로 카드에서 재청구하는 **정기 스케줄러가
+없습니다.** 지금은 최초 결제(빌링키 발급 + 첫 달 청구)까지만 자동이고, `currentPeriodEnd`
+이후 갱신은 수동입니다. 실제 서비스로 키우려면 Vercel Cron(무료 티어 한도 내에서 가능,
+[vercel.com/docs/cron-jobs](https://vercel.com/docs/cron-jobs))이나 별도 스케줄러로
+`chargeBillingKey`를 주기적으로 호출하는 로직을 추가하세요.
+
+**Free/Pro 기능 차이**: 지금은 딱 하나 — 접근 알림 실제 이메일 발송 여부([3번](#알림))만
+플랜에 따라 갈립니다. 다른 기능(가족 계정, 무제한 QR 재발급 등 `BUSINESS_MODEL.md`에 적힌
+항목)은 아직 실제로 잠겨있지 않습니다 — 필요할 때 해당 기능 코드에 `subscription.plan`
+체크를 추가하세요.

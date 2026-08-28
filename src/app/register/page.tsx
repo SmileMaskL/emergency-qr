@@ -9,6 +9,7 @@ import {
   SENSITIVE_CONSENT_TEXT,
   PUBLIC_VIEW_CONSENT_TEXT,
   GUARDIAN_CONSENT_TEXT,
+  PRIVACY_CONTACT_NOTICE,
 } from "@/lib/consent-text";
 
 const initialState: RegisterState = {};
@@ -91,6 +92,8 @@ export default function RegisterPage() {
             로그인
           </Link>
         </p>
+
+        <p className="mt-4 text-center text-xs text-[var(--muted)]">{PRIVACY_CONTACT_NOTICE}</p>
       </div>
     </main>
   );

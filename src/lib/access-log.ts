@@ -23,11 +23,19 @@ export async function recordCardAccess(params: {
   });
 
   if (card.notifyOnAccess) {
+    const subscription = await prisma.subscription.findUnique({ where: { userId: owner.id } });
+    const now = new Date();
+    const plan =
+      subscription?.plan === "pro" && subscription.currentPeriodEnd && subscription.currentPeriodEnd > now
+        ? "pro"
+        : "free";
+
     await notifyOwnerOfAccess({
       userEmail: owner.email,
       userName: owner.name,
       tier,
-      accessedAt: new Date(),
+      accessedAt: now,
+      plan,
     });
   }
 }
