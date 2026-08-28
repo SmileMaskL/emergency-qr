@@ -73,4 +73,4 @@ export async function chargeBillingKey(params: {
   return res.json();
 }
 
-export const PRO_PLAN_PRICE_KRW = 2900;
+export const PRO_PLAN_PRICE_KRW = 3500;
