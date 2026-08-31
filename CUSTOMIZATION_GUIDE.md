@@ -357,12 +357,16 @@ curl -H "Authorization: Bearer <CRON_SECRET 값>" http://localhost:3000/api/cron
 
 **쿠팡 파트너스** (개인사업자 등록 없이도 가입 가능 — 원천징수 3.3% 방식):
 1. https://partners.coupang.com 가입 → 승인
-2. "위젯 생성"에서 배너 만들고 나오는 `<iframe>`의 `src` 값 전체를
-   `NEXT_PUBLIC_COUPANG_BANNER_SRC`로 설정
-3. 쿠팡 파트너스 이용약관상 필수 고지 문구("이 포스팅은 쿠팡 파트너스 활동의
+2. "링크 생성 → 다이나믹 배너"에서 배너 생성 (크기 680x140 유지 — 코드가 이 크기로
+   고정되어 있음, 바꾸려면 [src/components/ads/CoupangBanner.tsx](src/components/ads/CoupangBanner.tsx)의
+   `WIDTH`/`HEIGHT` 상수도 같이 바꿀 것)
+3. **iframe이 아니라 JS 위젯 코드**로 나옵니다 (`new PartnersCoupang.G({...})` 형태) —
+   그 코드 안의 `id`와 `trackingCode` 값만 각각 `NEXT_PUBLIC_COUPANG_WIDGET_ID`,
+   `NEXT_PUBLIC_COUPANG_TRACKING_CODE`로 설정하면 됩니다
+4. 쿠팡 파트너스 이용약관상 필수 고지 문구("이 포스팅은 쿠팡 파트너스 활동의
    일환으로...")는 이미 `CoupangBanner.tsx`에 포함되어 있어 지울 필요 없습니다 — 오히려
    지우면 약관 위반입니다.
-4. `<AdSenseSlot />`과 마찬가지로 `<CoupangBanner />`도 동일한 10개 안전한 페이지(랜딩,
+5. `<AdSenseSlot />`과 마찬가지로 `<CoupangBanner />`도 동일한 10개 안전한 페이지(랜딩,
    회원가입, 로그인, 대시보드 개요/보안/구독/열람이력/통계/내데이터, NFC 안내)에
    배치되어 있습니다 — 4개 제외 페이지(응급정보 화면, 의료정보 입력, 카드 인쇄,
    잠금화면)는 여기도 동일하게 절대 넣지 마세요.
