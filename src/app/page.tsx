@@ -147,6 +147,10 @@ export default async function LandingPage() {
           </div>
         </div>
 
+        <div className="mt-16">
+          <AdSenseSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_ID_2 ?? ""} />
+        </div>
+
         {/* How it works */}
         <div className="surface-card mt-24 grid gap-8 p-8 sm:p-10 lg:grid-cols-[1fr_1fr]">
           <div>
