@@ -5,6 +5,7 @@ import Link from "next/link";
 import { LogIn } from "lucide-react";
 import { loginAction, type LoginState } from "./actions";
 import AdSenseSlot from "@/components/ads/AdSenseSlot";
+import CoupangBanner from "@/components/ads/CoupangBanner";
 
 const initialState: LoginState = {};
 
@@ -63,8 +64,9 @@ export default function LoginPage() {
           </Link>
         </p>
 
-        <div className="mt-6">
+        <div className="mt-6 space-y-4">
           <AdSenseSlot />
+          <CoupangBanner />
         </div>
       </div>
     </main>

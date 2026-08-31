@@ -10,6 +10,7 @@ import {
   UnlinkTelegramButton,
 } from "./SecurityControls";
 import AdSenseSlot from "@/components/ads/AdSenseSlot";
+import CoupangBanner from "@/components/ads/CoupangBanner";
 
 export default async function SecurityPage() {
   const user = await requireUser();
@@ -88,7 +89,10 @@ export default async function SecurityPage() {
         <RotateTokenButton />
       </SectionCard>
 
-      <AdSenseSlot />
+      <div className="space-y-4">
+        <AdSenseSlot />
+        <CoupangBanner />
+      </div>
     </div>
   );
 }

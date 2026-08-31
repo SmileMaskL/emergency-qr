@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { UserPlus, ShieldCheck } from "lucide-react";
 import AdSenseSlot from "@/components/ads/AdSenseSlot";
+import CoupangBanner from "@/components/ads/CoupangBanner";
 import { registerAction, type RegisterState } from "./actions";
 import {
   GENERAL_CONSENT_TEXT,
@@ -96,8 +97,9 @@ export default function RegisterPage() {
 
         <p className="mt-4 text-center text-xs text-[var(--muted)]">{PRIVACY_CONTACT_NOTICE}</p>
 
-        <div className="mt-6">
+        <div className="mt-6 space-y-4">
           <AdSenseSlot />
+          <CoupangBanner />
         </div>
       </div>
     </main>

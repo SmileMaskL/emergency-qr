@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/session-guard";
 import { cardUrl } from "@/lib/qr";
 import AdSenseSlot from "@/components/ads/AdSenseSlot";
+import CoupangBanner from "@/components/ads/CoupangBanner";
 
 // NFC tags can't be written from a plain server-rendered page — writing
 // requires the Web NFC API, which only works on Chrome for Android over
@@ -65,8 +66,9 @@ export default async function NfcGuidePage() {
           </p>
         </div>
 
-        <div className="mt-5">
+        <div className="mt-5 space-y-4">
           <AdSenseSlot />
+          <CoupangBanner />
         </div>
       </div>
     </main>

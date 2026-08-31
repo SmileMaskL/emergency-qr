@@ -2,6 +2,7 @@ import { Users, Eye, TrendingUp } from "lucide-react";
 import { requireUser } from "@/lib/session-guard";
 import { getVisitorStats } from "@/lib/analytics";
 import AdSenseSlot from "@/components/ads/AdSenseSlot";
+import CoupangBanner from "@/components/ads/CoupangBanner";
 
 export default async function AnalyticsPage() {
   await requireUser();
@@ -48,7 +49,10 @@ export default async function AnalyticsPage() {
         </div>
       </div>
 
-      <AdSenseSlot />
+      <div className="space-y-4">
+        <AdSenseSlot />
+        <CoupangBanner />
+      </div>
     </div>
   );
 }
