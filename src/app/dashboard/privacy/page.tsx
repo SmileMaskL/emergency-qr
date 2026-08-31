@@ -1,6 +1,7 @@
 import { Download, Trash2 } from "lucide-react";
 import { requireUser } from "@/lib/session-guard";
 import DeleteAccountButton from "./DeleteAccountButton";
+import AdSenseSlot from "@/components/ads/AdSenseSlot";
 
 export default async function PrivacyPage() {
   await requireUser();
@@ -43,6 +44,8 @@ export default async function PrivacyPage() {
         </p>
         <DeleteAccountButton />
       </section>
+
+      <AdSenseSlot />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/session-guard";
 import { generateCustomerKey, PRO_PLAN_PRICE_KRW } from "@/lib/toss";
 import BillingCheckout from "./BillingCheckout";
 import CancelSubscriptionButton from "./CancelSubscriptionButton";
+import AdSenseSlot from "@/components/ads/AdSenseSlot";
 
 export default async function BillingPage() {
   const user = await requireUser();
@@ -82,6 +83,8 @@ export default async function BillingPage() {
           </PlanCard>
         </div>
       )}
+
+      <AdSenseSlot />
     </div>
   );
 }

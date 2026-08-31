@@ -2,6 +2,7 @@ import { Nfc, Info } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/session-guard";
 import { cardUrl } from "@/lib/qr";
+import AdSenseSlot from "@/components/ads/AdSenseSlot";
 
 // NFC tags can't be written from a plain server-rendered page — writing
 // requires the Web NFC API, which only works on Chrome for Android over
@@ -62,6 +63,10 @@ export default async function NfcGuidePage() {
             주의: QR과 마찬가지로 이 URL은 카드를 재발급(보안·QR 관리 메뉴)하면 즉시 무효화됩니다.
             태그를 새로 만들 때는 최신 링크로 다시 기록해야 합니다.
           </p>
+        </div>
+
+        <div className="mt-5">
+          <AdSenseSlot />
         </div>
       </div>
     </main>

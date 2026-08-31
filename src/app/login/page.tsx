@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { LogIn } from "lucide-react";
 import { loginAction, type LoginState } from "./actions";
+import AdSenseSlot from "@/components/ads/AdSenseSlot";
 
 const initialState: LoginState = {};
 
@@ -61,6 +62,10 @@ export default function LoginPage() {
             회원가입
           </Link>
         </p>
+
+        <div className="mt-6">
+          <AdSenseSlot />
+        </div>
       </div>
     </main>
   );

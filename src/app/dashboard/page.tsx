@@ -3,6 +3,7 @@ import { Eye, Pencil, Printer, ScanLine, KeyRound, BellRing, AlertTriangle } fro
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/session-guard";
 import { cardQrDataUrl, cardUrl } from "@/lib/qr";
+import AdSenseSlot from "@/components/ads/AdSenseSlot";
 
 export default async function DashboardOverviewPage() {
   const user = await requireUser();
@@ -91,6 +92,8 @@ export default async function DashboardOverviewPage() {
           </div>
         </div>
       </div>
+
+      <AdSenseSlot />
     </div>
   );
 }

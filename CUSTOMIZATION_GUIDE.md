@@ -325,10 +325,25 @@ curl -H "Authorization: Bearer <CRON_SECRET 값>" http://localhost:3000/api/cron
 
 파일: [src/components/ads/AdSenseSlot.tsx](src/components/ads/AdSenseSlot.tsx), [src/components/ads/CoupangBanner.tsx](src/components/ads/CoupangBanner.tsx), [src/app/page.tsx](src/app/page.tsx)
 
-**의도적으로 랜딩페이지(`/`)에만 넣었습니다.** `/dashboard/*`, `/e/[token]`(응급정보
-화면)에는 절대 넣지 않았고, 앞으로도 넣지 않는 걸 권합니다 — 의료정보를 다루는
-화면에 광고가 붙으면 신뢰도 문제도 있고, 특히 애드센스는 개인 건강정보를 다루는
-사이트에 광고 게재를 정책적으로 제한하는 경우가 많습니다.
+**2026-08-28 갱신: 랜딩페이지 외 대부분의 페이지에도 광고가 붙어 있습니다** — 회원가입,
+로그인, 대시보드(개요/보안/구독/열람이력/통계/내데이터), NFC 안내 페이지까지 총 10개
+페이지에 `<AdSenseSlot />`을 넣었습니다.
+
+**다만 아래 4개 페이지에는 절대로 넣으면 안 됩니다 (예외 없음)**:
+- `/e/[token]` (응급정보 화면)
+- `/dashboard/profile` (의료정보 입력 폼)
+- `/card/print` (인쇄용 카드)
+- `/card/wallpaper` (잠금화면 배경)
+
+이 4개는 실제 사용자의 혈액형·알레르기·복용약 같은 건강정보가 화면에 그대로 표시되는
+곳입니다. 여기에 광고를 붙이면:
+1. 애드센스 정책(개인/건강정보 관련 콘텐츠 광고 제한) 위반으로 **계정 전체가 정지될
+   위험**이 있습니다 — 그러면 나머지 10개 페이지의 광고 수익도 전부 같이 사라집니다.
+2. 실제 응급상황에서 정보를 찾는 사람에게 광고가 방해가 됩니다.
+3. "개인정보는 안전하게"라는 이 서비스의 핵심 신뢰 메시지와 정면으로 배치됩니다.
+
+새 페이지를 추가할 때도 이 기준(실제 건강정보가 화면에 표시되는가)으로 광고 삽입
+여부를 판단하세요.
 
 **AdSense**:
 1. https://www.google.com/adsense 가입 → 사이트 심사 신청(도메인:

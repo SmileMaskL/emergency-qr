@@ -9,6 +9,7 @@ import {
   ToggleNotifyButton,
   UnlinkTelegramButton,
 } from "./SecurityControls";
+import AdSenseSlot from "@/components/ads/AdSenseSlot";
 
 export default async function SecurityPage() {
   const user = await requireUser();
@@ -86,6 +87,8 @@ export default async function SecurityPage() {
         </p>
         <RotateTokenButton />
       </SectionCard>
+
+      <AdSenseSlot />
     </div>
   );
 }
