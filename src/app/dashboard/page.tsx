@@ -20,6 +20,8 @@ export default async function DashboardOverviewPage() {
 
   return (
     <div className="space-y-6">
+      <CoupangBanner />
+
       <div>
         <h1 className="text-2xl font-bold">개요</h1>
         <p className="mt-1 text-sm text-[var(--muted)]">내 응급 카드 상태를 한눈에 확인하세요.</p>
