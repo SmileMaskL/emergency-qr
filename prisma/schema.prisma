@@ -118,8 +118,19 @@ model Subscription {
   plan   String @default("free") // "free" | "pro"
   status String @default("active") // "active" | "canceled" | "past_due"
 
-  tossCustomerKey String  @unique // random id we generate, sent to Toss (not the user's real identity)
-  tossBillingKey  String? // returned by Toss after card registration; used to charge later
+  // Deprecated (2026-09-15): Toss Payments requires a registered business
+  // (사업자등록증) to issue live merchant keys, which the solo operator does
+  // not have. Replaced by Gumroad license-key billing below. Kept nullable
+  // instead of dropped so no data is lost and the column can be removed
+  // later once confirmed unused.
+  tossCustomerKey String? @unique
+  tossBillingKey  String?
+
+  // Gumroad license-key billing (see src/lib/gumroad.ts). The user pastes
+  // the key Gumroad emails them after subscribing; we verify it against
+  // Gumroad's API and re-verify daily via src/app/api/cron/reverify-licenses.
+  gumroadLicenseKey String?   @unique
+  lastVerifiedAt    DateTime?
 
   currentPeriodEnd DateTime? // Pro access valid until this date; also doubles as "next retry at" while past_due
 

@@ -156,23 +156,10 @@ export async function deleteAccountAction(_prevState: FormState, _formData: Form
   redirect("/");
 }
 
-// Downgrades to Free at the end of the current paid period rather than
-// refunding. Setting status to "canceled" (not touching plan/currentPeriodEnd)
-// is what the daily cron (src/app/api/cron/charge-subscriptions/route.ts)
-// checks to skip this subscription for renewal — no separate "cancel on
-// Toss's side" call is needed since we're the ones deciding whether to charge.
-export async function cancelSubscriptionAction(
-  _prevState: FormState,
-  _formData: FormData
-): Promise<FormState> {
-  const user = await requireUser();
-  await prisma.subscription.update({
-    where: { userId: user.id },
-    data: { status: "canceled" },
-  });
-  revalidatePath("/dashboard/billing");
-  return { success: "구독이 취소되었습니다. 만료일까지는 Pro 기능을 계속 이용할 수 있습니다." };
-}
+// 구독 취소는 이제 Gumroad(app.gumroad.com/library)에서 처리한다 — 이 앱이
+// 직접 청구하지 않으므로 "취소" 버튼을 눌러도 Gumroad 쪽 결제를 멈출 수
+// 없기 때문에, 혼동을 막기 위해 여기서는 취소 액션을 제공하지 않는다.
+// 상태 반영은 src/app/api/cron/reverify-licenses가 매일 자동으로 한다.
 
 export async function unlinkTelegramAction(
   _prevState: FormState,

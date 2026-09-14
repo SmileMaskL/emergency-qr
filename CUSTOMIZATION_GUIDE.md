@@ -238,39 +238,48 @@ SMOKE_BASE_URL=https://emergency-medical-qr.vercel.app npm run smoke
 ## 12. 결제(구독) 연동
 
 파일: [prisma/schema.prisma](prisma/schema.prisma)의 `Subscription` 모델,
-[src/lib/toss.ts](src/lib/toss.ts), [src/app/dashboard/billing/](src/app/dashboard/billing/),
-[src/app/api/billing/success/route.ts](src/app/api/billing/success/route.ts)
+[src/lib/gumroad.ts](src/lib/gumroad.ts), [src/app/dashboard/billing/](src/app/dashboard/billing/),
+[src/app/api/billing/activate-license/route.ts](src/app/api/billing/activate-license/route.ts)
 
-**지금 상태(2026-08-28): 테스트 모드로 전체 흐름이 만들어져 있습니다** — 가격표
-(`/dashboard/billing`), Toss Payments 빌링(정기결제) 카드 등록 팝업, 서버 측 결제 승인·
-청구(`/api/billing/success`), 구독 상태 저장까지 동작합니다. `TOSS_SECRET_KEY`/
-`NEXT_PUBLIC_TOSS_CLIENT_KEY`가 **테스트 키**로 설정되어 있는 한 실제 돈은 전혀 오가지
-않습니다.
+**2026-09-15 변경: Toss Payments → Gumroad 라이선스 키 방식으로 교체했습니다.**
+이유: Toss Payments는 라이브 가맹점 키를 받으려면 사업자등록증이 필요한데, 1인
+운영자가 지금 당장 사업자등록이 없는 상황이었습니다. Gumroad는 PixelBatch·
+PulseGuard에서 이미 쓰고 있는 것과 같은 방식으로, **사업자등록 없이 개인 자격으로
+바로 구독 상품을 판매·정산받을 수 있습니다.** (반복적인 정기 판매가 쌓이면 세금
+신고를 위해 나중에 개인사업자 등록을 고려하는 게 좋지만, 그건 "판매 가능 여부"가
+아니라 "신고 방법"의 문제라 지금 당장 막히는 건 없습니다.)
 
-**실제 결제(진짜 돈)를 받으려면**:
-1. 사장님 명의로 사업자등록(선택: 개인/간이과세자로도 가능) 후 Toss Payments에
-   가맹점 신청 → 심사 통과 후 **라이브 키** 발급
-2. Vercel 환경변수의 `TOSS_SECRET_KEY`/`NEXT_PUBLIC_TOSS_CLIENT_KEY`를 라이브 키로 교체
-3. 코드는 그대로 두면 됩니다 — 테스트/라이브 전환은 키만 바꾸면 됩니다.
+**작동 방식**: 결제창을 직접 만들지 않고 Gumroad 상품 페이지로 보냅니다 → 구매하면
+Gumroad가 라이선스 키를 이메일로 보내줍니다 → 사용자가 `/dashboard/billing`에 그
+키를 붙여넣으면 서버가 Gumroad API로 유효성만 확인하고 `Subscription.plan`을
+`pro`로 바꿉니다. 카드 정보는 이 서버를 전혀 거치지 않습니다.
 
-**정기 재청구 + 결제 실패 재시도(dunning) — 2026-08-28 추가됨**: 매일 새벽 3시(UTC),
-Vercel Cron이
-[src/app/api/cron/charge-subscriptions/route.ts](src/app/api/cron/charge-subscriptions/route.ts)를
-호출해서 `currentPeriodEnd`가 지난 Pro 구독을 재청구합니다 (`vercel.json`의 `crons` 설정,
-Vercel Hobby 무료 티어 한도 내에서 하루 1번). 결제가 실패하면:
-- 1~2번째 실패: 상태를 `past_due`로 바꾸고 2일 뒤 재시도하도록 예약, 이메일/텔레그램으로
-  "결제 실패, N일 후 재시도" 알림 발송
-- 3번째 실패: `plan`을 `free`로, 상태를 `canceled`로 자동 전환(다운그레이드) + 알림 발송
+**실제 판매를 시작하려면**:
+1. Gumroad에서 새 상품 생성 → 종류 **"구독(Subscription)"** → 가격은
+   `src/lib/gumroad.ts`의 `PRO_PLAN_PRICE_KRW`(기본 3,500원)와 맞추기
+2. 저장 후 생성된 실제 permalink(주소의 `/l/` 뒤 부분)를 확인해서
+   `src/lib/gumroad.ts`의 `GUMROAD_PRODUCT_PERMALINK` 값을 그 값으로 교체
+   (PixelBatch에서 이 값이 실제 상품과 달라 구매 링크가 깨졌던 적이 있으니,
+   저장 직후 반드시 실제 URL과 대조할 것)
+3. 별도 환경변수/시크릿 키는 필요 없습니다 — Gumroad 라이선스 확인 API는 공개
+   API라 인증 키가 필요 없습니다.
 
-재시도 횟수·간격은 `route.ts` 상단의 `MAX_ATTEMPTS`/`RETRY_DAYS` 상수로 조절하세요.
-자동 다운그레이드 이후 사용자가 다시 결제하려면 `/dashboard/billing`에서 새로 시작하면
-됩니다(기존 `tossBillingKey`가 남아있어 카드 재등록 없이 바로 결제됨).
+**구독 상태 재확인(하루 1번) — 2026-09-15**: 매일 새벽 3시(UTC), Vercel Cron이
+[src/app/api/cron/reverify-licenses/route.ts](src/app/api/cron/reverify-licenses/route.ts)를
+호출해서 Pro 사용자의 라이선스가 아직 유효한지 Gumroad에 물어봅니다(`vercel.json`의
+`crons` 설정). 이 앱은 카드를 직접 청구하지 않습니다 — Gumroad가 매달 알아서
+청구하고, 해지/결제실패 시 그 사실만 이 크론이 확인해서 반영합니다:
+- 정상: `currentPeriodEnd`를 32일 뒤로 연장(다음 재확인까지의 그레이스 기간)
+- Gumroad가 해지/결제실패로 확인해줌: 즉시 `plan`을 `free`로 전환 + 알림 발송
+- 확인 자체가 네트워크 오류로 실패: 그레이스 기간이 남아있으면 그대로 Pro 유지
+  (일시적 장애로 유료 사용자가 잘못 강등되는 것을 방지)
 
-호출 인증은 `CRON_SECRET` 환경변수로 합니다 — Vercel이 자체 크론 호출 시 자동으로
-`Authorization: Bearer $CRON_SECRET` 헤더를 붙여줍니다(Vercel 공식 컨벤션). 로컬에서
-수동 테스트하려면:
+구독 취소는 이 앱이 아니라 **Gumroad(app.gumroad.com/library)에서** 사용자가 직접
+합니다 — `/dashboard/billing`에는 그 페이지로 가는 링크만 있습니다.
+
+호출 인증은 `CRON_SECRET` 환경변수로 합니다 (기존과 동일). 로컬에서 수동 테스트:
 ```bash
-curl -H "Authorization: Bearer <CRON_SECRET 값>" http://localhost:3000/api/cron/charge-subscriptions
+curl -H "Authorization: Bearer <CRON_SECRET 값>" http://localhost:3000/api/cron/reverify-licenses
 ```
 
 **Free/Pro 기능 차이**: 지금은 딱 하나 — 접근 알림 실제 이메일 발송 여부([3번](#알림))만

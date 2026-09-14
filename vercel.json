@@ -1,7 +1,7 @@
 {
   "crons": [
     {
-      "path": "/api/cron/charge-subscriptions",
+      "path": "/api/cron/reverify-licenses",
       "schedule": "0 3 * * *"
     }
   ]
