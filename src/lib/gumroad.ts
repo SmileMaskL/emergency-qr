@@ -9,7 +9,7 @@
 // 상품 만들기: Gumroad에서 새 상품 → 종류 "구독(Subscription)" → 가격은
 // PRO_PLAN_PRICE_KRW와 맞추기 → 저장 후 실제 permalink를 아래 값에 반영.
 
-export const GUMROAD_PRODUCT_PERMALINK = "emergency-medical-qr-pro"; // 실제 생성 후 교체 필요
+export const GUMROAD_PRODUCT_PERMALINK = "emergency-medical-qr";
 export const GUMROAD_BUY_URL = `https://blackhole26.gumroad.com/l/${GUMROAD_PRODUCT_PERMALINK}`;
 export const PRO_PLAN_PRICE_KRW = 4900;
 
