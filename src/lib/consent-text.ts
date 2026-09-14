@@ -10,7 +10,7 @@
 // have a lawyer review and complete it — see CUSTOMIZATION_GUIDE.md
 // section 4 "법률 검토가 필요한 부분".
 
-export const CONSENT_VERSION = "1.1.0";
+export const CONSENT_VERSION = "1.2.0";
 
 export const GENERAL_CONSENT_TEXT = `
 [이용약관 및 개인정보 처리방침 동의] (필수)
@@ -26,6 +26,8 @@ export const GENERAL_CONSENT_TEXT = `
 6. 이용자는 개인정보 수집·이용에 동의하지 않을 권리가 있으며, 동의하지 않을 경우 회원가입이 제한됩니다.
 7. 이용자는 개인정보보호법에 따라 언제든 자신의 개인정보에 대한 열람·정정·삭제·처리정지를 요구할 수 있으며,
    대시보드의 "내 데이터" 메뉴에서 직접 다운로드·삭제할 수 있습니다.
+8. 파기 시 전자파일은 복구 불가능한 방법으로 영구 삭제합니다. 비밀번호는 해시로만 저장됩니다.
+9. 전체 개인정보처리방침(안전성 확보조치, 처리방침 변경 절차 등 포함)은 /privacy 페이지에서 확인할 수 있습니다.
 `.trim();
 
 // PIPA(개인정보보호법) 제23조 — 건강에 관한 정보는 "민감정보"로서 일반 개인정보와
@@ -66,6 +68,7 @@ export const GUARDIAN_CONSENT_TEXT = `
 // 회원가입 동의 화면 하단에 상시 노출되는 안내 — 개인정보 보호책임자 연락처는
 // 실제 운영자 정보로 반드시 교체해야 합니다 (지금은 placeholder).
 export const PRIVACY_CONTACT_NOTICE = `
-개인정보 보호책임자: (운영자 이름을 입력하세요) / 연락처: (이메일 또는 전화번호를 입력하세요)
+개인정보 보호책임자: SmileMaskL / 연락처: blackhole826@nate.com
 개인정보 침해 관련 상담이 필요하신 경우 개인정보보호위원회(privacy.go.kr, 국번없이 182)로도 문의하실 수 있습니다.
+전체 개인정보처리방침은 /privacy 페이지에서 확인하실 수 있습니다.
 `.trim();

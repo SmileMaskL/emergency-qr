@@ -193,6 +193,12 @@ export default async function LandingPage() {
           <AdSenseSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_ID ?? ""} />
           <CoupangBanner />
         </div>
+
+        <footer className="mt-16 border-t border-[var(--border)] pt-6 text-center text-xs text-[var(--muted)]">
+          <a href="/privacy" className="underline">
+            개인정보처리방침
+          </a>
+        </footer>
       </div>
     </main>
   );
