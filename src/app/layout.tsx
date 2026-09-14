@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
@@ -60,6 +60,21 @@ export const metadata: Metadata = {
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
   },
+  // PWA — 카드 소유자가 로그인해서 정보를 관리하는 대시보드를 "홈 화면에 추가"해서
+  // 앱처럼 쓸 수 있게 함. QR 스캔(/e/[token])은 응급상황에 스캔하는 사람이 아무것도
+  // 설치할 필요가 없어야 해서 이 대상이 아니다 — CUSTOMIZATION_GUIDE.md 참고.
+  manifest: "/manifest.json",
+  icons: {
+    icon: [
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/icon-192.png",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#4338ca",
 };
 
 const adsenseClientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
@@ -88,6 +103,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             strategy="afterInteractive"
           />
         )}
+        {/* PWA 설치 지원 — "홈 화면에 추가"로 앱처럼 쓸 수 있게 함 */}
+        <Script id="sw-register" strategy="afterInteractive">
+          {`if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }`}
+        </Script>
       </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
