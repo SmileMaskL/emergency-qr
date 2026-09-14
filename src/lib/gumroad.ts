@@ -11,7 +11,7 @@
 
 export const GUMROAD_PRODUCT_PERMALINK = "emergency-medical-qr-pro"; // 실제 생성 후 교체 필요
 export const GUMROAD_BUY_URL = `https://blackhole26.gumroad.com/l/${GUMROAD_PRODUCT_PERMALINK}`;
-export const PRO_PLAN_PRICE_KRW = 3500;
+export const PRO_PLAN_PRICE_KRW = 4900;
 
 type GumroadVerifyResult =
   | { ok: true; active: boolean }

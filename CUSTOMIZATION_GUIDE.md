@@ -59,8 +59,7 @@
 | `IP_HASH_SALT_SEED` | 접근 로그 IP 해시용 시드 | 새로 생성. |
 | `DATABASE_URL` / `DIRECT_URL` | Postgres(Neon) 연결 문자열 | 운영은 Vercel에 이미 설정됨. 새 환경에서 셋업할 땐 6번 "DB / Prisma" 섹션 참고. |
 | `RESEND_API_KEY` | 접근 알림 이메일 발송(Pro 플랜) | [3. 접근 알림](#알림) 참고, 비워두면 로그만 남김 |
-| `TOSS_SECRET_KEY` / `NEXT_PUBLIC_TOSS_CLIENT_KEY` | 구독 결제(Toss Payments) | [12. 결제(구독) 연동](#12-결제구독-연동) 참고, 테스트 키만 사용 중 |
-| `CRON_SECRET` | 매일 자동 재청구(Vercel Cron) 인증 | [12. 결제(구독) 연동](#12-결제구독-연동) 참고 |
+| `CRON_SECRET` | 매일 라이선스 재확인(Vercel Cron) 인증 | [12. 결제(구독) 연동](#12-결제구독-연동) 참고 — 구독 결제는 Gumroad 방식으로 바뀌어 별도 결제 키가 필요 없음 |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_BOT_USERNAME` / `TELEGRAM_WEBHOOK_SECRET` | 텔레그램 접근 알림 | [3. 접근 알림](#알림) 참고 |
 | `NEXT_PUBLIC_APP_URL` | QR코드에 인코딩될 기준 URL | 실제 배포 도메인(예: `https://your-domain.com`)으로 변경. **이걸 안 바꾸면 운영 QR이 localhost를 가리킵니다.** |
 
@@ -256,7 +255,7 @@ Gumroad가 라이선스 키를 이메일로 보내줍니다 → 사용자가 `/d
 
 **실제 판매를 시작하려면**:
 1. Gumroad에서 새 상품 생성 → 종류 **"구독(Subscription)"** → 가격은
-   `src/lib/gumroad.ts`의 `PRO_PLAN_PRICE_KRW`(기본 3,500원)와 맞추기
+   `src/lib/gumroad.ts`의 `PRO_PLAN_PRICE_KRW`(기본 4,900원)와 맞추기
 2. 저장 후 생성된 실제 permalink(주소의 `/l/` 뒤 부분)를 확인해서
    `src/lib/gumroad.ts`의 `GUMROAD_PRODUCT_PERMALINK` 값을 그 값으로 교체
    (PixelBatch에서 이 값이 실제 상품과 달라 구매 링크가 깨졌던 적이 있으니,
