@@ -109,7 +109,22 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {`if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }`}
         </Script>
       </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <Script
+    src="https://www.googletagmanager.com/gtag/js?id=G-HYFRKT0YRD"
+    strategy="afterInteractive"
+  />
+  <Script id="ga4-init" strategy="afterInteractive">
+    {`
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-HYFRKT0YRD');
+    `}
+  </Script>  
+      </body>
+      
     </html>
   );
 }
