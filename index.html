@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>응급의료QR - 내 응급 의료정보를 QR코드로 | 무료·설치 없음</title>
+<meta name="description" content="혈액형, 지병, 알레르기, 복용약, 비상연락처를 QR코드로 만들어 지갑·휴대폰 잠금화면·가방에 붙여두세요. 입력한 정보는 서버로 전송되지 않고 이 기기 안에서만 처리됩니다.">
+<link rel="canonical" href="https://smilemaskl.github.io/emergency-qr/">
+<meta name="theme-color" content="#dc2626">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="응급의료QR">
+<meta property="og:title" content="응급의료QR - 내 응급 의료정보를 QR코드로">
+<meta property="og:description" content="혈액형·지병·알레르기·복용약·비상연락처를 QR코드로. 인터넷 없이도 스마트폰 카메라로 바로 읽힙니다.">
+<meta property="og:url" content="https://smilemaskl.github.io/emergency-qr/">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%91%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "응급의료QR",
+  "url": "https://smilemaskl.github.io/emergency-qr/",
+  "applicationCategory": "HealthApplication",
+  "operatingSystem": "Web",
+  "inLanguage": "ko-KR",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "description": "응급 상황에 필요한 의료정보를 QR코드로 만들어 주는 무료 웹 도구. 정보는 기기 안에서만 처리됩니다."
+}
+</script>
+<meta name="robots" content="index, follow, max-image-preview:large">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4674765308814336" crossorigin="anonymous"></script>
+<style>
+:root{
+  --bg:#f8fafc; --card:#ffffff; --text:#0f172a; --muted:#64748b; --border:#e2e8f0;
+  --accent:#dc2626; --accent-dark:#b91c1c; --soft:#fef2f2; --ok:#16a34a;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.6;}
+a{color:var(--accent);}
+.topbar{display:flex;align-items:center;gap:8px;padding:14px 20px;background:var(--card);border-bottom:1px solid var(--border);}
+.topbar strong{font-size:1.1rem;}
+.topbar a.brand{color:var(--text);text-decoration:none;}
+.topbar nav{margin-left:auto;display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;}
+.topbar nav a{color:var(--muted);text-decoration:none;font-weight:600;}
+.topbar nav a:hover,.topbar nav a.on{color:var(--accent);}
+footer a{color:var(--muted);margin:0 6px;}
+main{max-width:760px;margin:0 auto;padding:0 16px 40px;}
+.hero{text-align:center;padding:40px 0 16px;}
+.hero h1{font-size:1.75rem;line-height:1.4;margin:0 0 10px;}
+.hero p{color:var(--muted);margin:0;}
+.badge{display:inline-block;background:var(--soft);color:var(--accent);font-weight:700;font-size:.8rem;padding:4px 12px;border-radius:999px;margin-bottom:12px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin:16px 0;}
+.card h2{font-size:1.15rem;margin:0 0 12px;}
+.card h3{font-size:1rem;margin:18px 0 6px;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media (max-width:560px){.grid{grid-template-columns:1fr;}}
+.field label{display:block;font-size:.85rem;font-weight:600;margin-bottom:4px;}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:.95rem;font-family:inherit;background:#fff;color:var(--text);}
+.field textarea{resize:vertical;min-height:64px;}
+.field .help{font-size:.75rem;color:var(--muted);margin-top:2px;}
+.full{grid-column:1/-1;}
+.row-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+.btn{border:none;border-radius:10px;padding:12px 18px;font-size:.95rem;font-weight:700;cursor:pointer;background:var(--accent);color:#fff;}
+.btn:hover{background:var(--accent-dark);}
+.btn.ghost{background:#fff;color:var(--text);border:1px solid var(--border);}
+.btn.ghost:hover{background:#f1f5f9;}
+.btn.wide{width:100%;}
+.check{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted);margin-top:12px;}
+#result{display:none;}
+.qr-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;}
+#qrPreview{max-width:100%;border:1px solid var(--border);border-radius:12px;}
+#qrHidden{display:none;}
+.msg{font-size:.85rem;padding:10px 12px;border-radius:10px;margin-top:10px;display:none;}
+.msg.warn{display:block;background:#fffbeb;color:#92400e;}
+.msg.err{display:block;background:var(--soft);color:var(--accent-dark);}
+.msg.ok{display:block;background:#f0fdf4;color:#166534;}
+pre.preview{white-space:pre-wrap;background:#f1f5f9;border-radius:10px;padding:12px;font-size:.85rem;margin:0;width:100%;}
+.notice{font-size:.85rem;color:var(--muted);background:#f1f5f9;border-radius:10px;padding:12px 14px;}
+.emergency{background:var(--soft);border:1px solid #fecaca;color:var(--accent-dark);border-radius:12px;padding:12px 16px;font-weight:600;text-align:center;}
+details{border-top:1px solid var(--border);padding:10px 0;}
+details summary{cursor:pointer;font-weight:700;}
+.related ul{padding-left:20px;margin:0;}
+.coupang-banner{max-width:680px;margin:24px auto 0;text-align:center;overflow:hidden;}
+.coupang-banner p{font-size:12px;color:var(--muted);margin:6px 0 0;}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:24px 16px;}
+@media print{
+  body *{visibility:hidden;}
+  #printArea,#printArea *{visibility:visible;}
+  #printArea{position:absolute;left:0;top:0;}
+}
+#printArea{display:none;}
+@media print{#printArea{display:block;}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="./"><strong>🚑 응급의료QR</strong></a>
+  <nav>
+    <a class="on" href="./">QR 만들기</a>
+    <a href="guide.html">응급 대처 가이드</a>
+    <a href="about.html">소개</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <span class="badge">무료 · 설치 없음 · 정보는 내 기기에만</span>
+    <h1>쓰러졌을 때 나를 대신 말해 줄<br>응급 의료정보 QR코드</h1>
+    <p>혈액형, 지병, 알레르기, 복용 중인 약, 비상연락처를 입력하면 스마트폰 카메라로 바로 읽히는 QR코드를 만들어 드립니다.</p>
+  </section>
+
+  <div class="emergency">🚨 지금 응급 상황이라면 이 페이지를 닫고 즉시 <a href="tel:119" style="color:inherit">119</a>에 전화하세요.</div>
+
+  <!-- ===== 1. 정보 입력 ===== -->
+  <section class="card">
+    <h2>1. 응급 의료정보 입력</h2>
+    <p class="notice" style="margin-top:0">필요한 항목만 채우면 됩니다. 빈 칸은 QR코드에 들어가지 않습니다. 입력한 내용은 서버로 전송되지 않고 이 브라우저 안에서만 QR코드로 변환됩니다.</p>
+    <div class="grid">
+      <div class="field"><label for="name">이름</label><input id="name" maxlength="20" placeholder="예: 홍길동"></div>
+      <div class="field"><label for="birth">생년월일</label><input id="birth" type="date"></div>
+      <div class="field">
+        <label for="blood">혈액형</label>
+        <select id="blood">
+          <option value="">선택 안 함</option>
+          <option>A형 Rh+</option><option>A형 Rh-</option>
+          <option>B형 Rh+</option><option>B형 Rh-</option>
+          <option>O형 Rh+</option><option>O형 Rh-</option>
+          <option>AB형 Rh+</option><option>AB형 Rh-</option>
+          <option>모름</option>
+        </select>
+      </div>
+      <div class="field"><label for="organ">장기기증 등록</label>
+        <select id="organ"><option value="">선택 안 함</option><option>등록함</option><option>등록 안 함</option></select>
+      </div>
+      <div class="field full"><label for="conditions">지병·기저질환</label><textarea id="conditions" maxlength="150" placeholder="예: 당뇨(인슐린 사용), 고혈압, 뇌전증, 심장 스텐트 시술(2024)"></textarea></div>
+      <div class="field full"><label for="allergies">알레르기</label><textarea id="allergies" maxlength="120" placeholder="예: 페니실린, 조영제, 땅콩, 벌독"></textarea><div class="help">약물 알레르기는 구급대원·의료진에게 가장 중요한 정보입니다. 꼭 적어 주세요.</div></div>
+      <div class="field full"><label for="meds">복용 중인 약</label><textarea id="meds" maxlength="150" placeholder="예: 와파린 5mg(항응고제), 메트포르민"></textarea><div class="help">항응고제(혈액 묽게 하는 약) 복용 여부는 수술·처치 시 매우 중요합니다.</div></div>
+      <div class="field"><label for="c1name">비상연락처 1 (관계·이름)</label><input id="c1name" maxlength="20" placeholder="예: 배우자 김영희"></div>
+      <div class="field"><label for="c1tel">전화번호 1</label><input id="c1tel" type="tel" maxlength="20" placeholder="010-0000-0000"></div>
+      <div class="field"><label for="c2name">비상연락처 2 (관계·이름)</label><input id="c2name" maxlength="20" placeholder="예: 아들 홍철수"></div>
+      <div class="field"><label for="c2tel">전화번호 2</label><input id="c2tel" type="tel" maxlength="20" placeholder="010-0000-0000"></div>
+      <div class="field full"><label for="hospital">다니는 병원·주치의</label><input id="hospital" maxlength="40" placeholder="예: ○○대학교병원 심장내과"></div>
+      <div class="field full"><label for="memo">기타 전달 사항</label><textarea id="memo" maxlength="120" placeholder="예: 청각장애 있음 — 필담 부탁드립니다 / 보청기 착용"></textarea></div>
+    </div>
+    <label class="check"><input type="checkbox" id="remember"> 다음에 수정할 수 있도록 이 기기(브라우저)에 입력값 저장</label>
+    <div class="row-actions">
+      <button class="btn" id="makeBtn" type="button">QR코드 만들기</button>
+      <button class="btn ghost" id="sampleBtn" type="button">예시 채우기</button>
+      <button class="btn ghost" id="clearBtn" type="button">모두 지우기</button>
+    </div>
+    <div id="formMsg" class="msg"></div>
+  </section>
+
+  <!-- ===== 2. 결과 ===== -->
+  <section class="card" id="result">
+    <h2>2. 완성된 QR코드</h2>
+    <div class="qr-wrap">
+      <canvas id="qrPreview" width="600" height="760" aria-label="응급의료정보 QR 카드 미리보기"></canvas>
+      <div id="qrHidden"></div>
+      <div id="qrMsg" class="msg"></div>
+      <div class="row-actions" style="justify-content:center">
+        <button class="btn" id="dlCardBtn" type="button">카드 이미지 저장</button>
+        <button class="btn ghost" id="dlWallBtn" type="button">휴대폰 잠금화면용 저장</button>
+        <button class="btn ghost" id="printBtn" type="button">인쇄하기</button>
+      </div>
+      <h3 style="align-self:flex-start">QR코드에 들어간 내용</h3>
+      <pre class="preview" id="textPreview"></pre>
+      <p class="notice">저장 전에 내 휴대폰 카메라로 화면의 QR코드를 비춰 내용이 제대로 읽히는지 꼭 확인하세요. 내용이 너무 길면 QR코드가 촘촘해져 잘 안 읽힐 수 있으니 핵심만 남기는 것이 좋습니다.</p>
+    </div>
+  </section>
+
+  <div id="printArea"><img id="printImg" alt="" style="width:90mm"></div>
+
+  <!-- ===== 가이드 ===== -->
+  <article class="card">
+    <h2>📘 응급의료QR 사용 가이드</h2>
+
+    <h3>왜 필요한가요?</h3>
+    <p>교통사고, 심정지, 저혈당 쇼크, 뇌전증 발작처럼 본인이 말을 할 수 없는 상황에서는 구급대원과 의료진이 환자의 기저질환이나 알레르기를 알 방법이 없습니다. 특히 페니실린·조영제 같은 약물 알레르기, 와파린 같은 항응고제 복용 여부, 당뇨 여부는 응급 처치 방향을 바꿀 수 있는 정보입니다. 이 정보를 QR코드로 몸에 지니고 있으면 누구나 스마트폰 카메라만으로 확인할 수 있습니다.</p>
+
+    <h3>인터넷이 없어도 읽히나요?</h3>
+    <p>네. 이 QR코드는 웹사이트 주소가 아니라 <strong>입력한 글자 자체</strong>를 담고 있습니다. 그래서 이 사이트가 사라지거나 휴대폰이 인터넷에 연결되지 않은 지하·산간 지역에서도 기본 카메라 앱으로 바로 내용이 표시됩니다.</p>
+
+    <h3>어디에 붙여 두면 좋을까요?</h3>
+    <ul>
+      <li><strong>지갑·신분증 뒤</strong>: 카드 이미지를 저장해 명함 크기로 인쇄한 뒤 코팅해 넣어 두세요.</li>
+      <li><strong>휴대폰 잠금화면</strong>: "휴대폰 잠금화면용 저장"으로 만든 이미지를 배경화면으로 지정하면 잠금을 풀지 않아도 보입니다.</li>
+      <li><strong>휴대폰 케이스 안쪽, 가방, 자전거·오토바이 헬멧</strong>: 사고가 잦은 상황에서 눈에 띄는 곳이 좋습니다.</li>
+      <li><strong>어르신·아이 소지품</strong>: 치매 어르신의 옷 안쪽이나 아이 가방에 붙여 두면 길을 잃었을 때도 보호자에게 연락이 닿기 쉽습니다.</li>
+    </ul>
+
+    <h3>휴대폰 기본 기능과 함께 쓰세요</h3>
+    <p>아이폰의 "메디컬 ID"(건강 앱), 갤럭시의 "긴급 정보"(설정 → 안전 및 긴급) 기능도 잠금화면에서 의료정보를 보여 줍니다. 다만 휴대폰 기종마다 확인 방법이 달라 구조자가 모를 수 있고, 휴대폰이 꺼지거나 파손되면 볼 수 없습니다. 종이 QR카드를 함께 지니면 이런 빈틈을 메울 수 있습니다.</p>
+
+    <h3>꼭 지켜 주세요</h3>
+    <ul>
+      <li>QR코드는 누구나 읽을 수 있습니다. 주민등록번호, 집 주소, 계좌번호처럼 응급 처치에 필요 없는 개인정보는 넣지 마세요.</li>
+      <li>복용약이 바뀌거나 진단이 추가되면 바로 새 QR코드를 만들어 교체하세요. 카드에 작성일이 함께 찍힙니다.</li>
+      <li>이 도구는 의료기기가 아니며, 정보의 정확성은 작성자 본인의 책임입니다. 의료 판단은 반드시 의료진이 합니다.</li>
+    </ul>
+
+    <h3>자주 묻는 질문</h3>
+    <details>
+      <summary>Q. 입력한 정보가 어딘가에 저장되나요?</summary>
+      <p>아니요. QR코드는 브라우저 안에서 바로 만들어지며 입력값은 어떤 서버로도 전송되지 않습니다. "이 기기에 입력값 저장"에 체크한 경우에만 해당 브라우저의 저장공간(localStorage)에 보관되고, "모두 지우기"를 누르면 함께 삭제됩니다.</p>
+    </details>
+    <details>
+      <summary>Q. QR코드가 잘 안 읽혀요.</summary>
+      <p>내용이 길수록 QR코드가 촘촘해집니다. 기타 사항을 줄이거나 약 이름을 간단히 적어 보세요. 인쇄할 때는 가로·세로 2.5cm 이상으로 출력하고, 반사가 심한 코팅지보다는 무광 코팅을 권장합니다.</p>
+    </details>
+    <details>
+      <summary>Q. 가족 것도 만들 수 있나요?</summary>
+      <p>네. 한 사람 정보를 입력해 저장한 뒤 "모두 지우기"를 누르고 다음 가족 정보를 입력하면 됩니다. 어르신이나 아이처럼 스스로 설명하기 어려운 가족일수록 꼭 만들어 두시길 권합니다.</p>
+    </details>
+    <details>
+      <summary>Q. 비용이 드나요?</summary>
+      <p>완전히 무료이며 회원가입도 필요 없습니다.</p>
+    </details>
+  </article>
+
+  <section class="card">
+    <h2>개인정보 처리 안내</h2>
+    <p class="notice" style="margin:0">응급의료QR은 입력한 의료정보를 수집·저장·전송하지 않습니다. 이 사이트에는 Google 애드센스 등 제3자 광고가 표시될 수 있으며, 광고 제공업체는 쿠키를 사용할 수 있지만 이 페이지에 입력한 의료정보에는 접근할 수 없습니다. 자세한 내용은 <a href="privacy.html">개인정보처리방침</a>을 확인하세요.</p>
+  </section>
+
+  <section class="card">
+    <h2>더 알아보기</h2>
+    <ul style="margin:0;padding-left:20px">
+      <li><a href="guide.html">응급 상황별 대처 가이드</a> — 119 신고 요령, 심폐소생술 순서, 저혈당·발작·알레르기 쇼크 대처법</li>
+      <li><a href="about.html">응급의료QR 소개</a> — 만든 이유, 운영 원칙, 문의 방법</li>
+    </ul>
+  </section>
+
+  <section class="card related">
+    <h2>같이 보면 좋은 사이트</h2>
+    <ul>
+      <li>🧮 <a href="https://smilemaskl.github.io/" target="_blank" rel="noopener">연봉·퇴직금·육아휴직급여·재산세 계산기</a></li>
+      <li>🎯 <a href="https://smilemaskl.github.io/benefit-hunter/" target="_blank" rel="noopener">지원금헌터 — 매일 정부지원금 정보</a></li>
+      <li>🖼️ <a href="https://smilemaskl.github.io/pixelbatch/" target="_blank" rel="noopener">PixelBatch — 사진 일괄 편집</a></li>
+      <li>🛡️ <a href="https://smilemaskl.github.io/PulseGuard/" target="_blank" rel="noopener">PulseGuard — 가벼운 PC 상태 감시 프로그램</a></li>
+    </ul>
+  </section>
+
+  <!-- [애드센스 승인 전까지 숨김] 쿠팡 파트너스 자바스크립트 배너 (응급의료QR, id 1024244)
+  <div class="coupang-banner">
+    <script src="https://ads-partners.coupang.com/g.js"></script>
+    <script>
+      new PartnersCoupang.G({"id":1024244,"trackingCode":"AF8068770","subId":null,"template":"carousel","width":"680","height":"140"});
+    </script>
+    <p>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+  </div>
+  -->
+</main>
+
+<footer>
+  &copy; 2026 SmileMaskL · 응급의료QR은 정보 제공용 도구이며 의료기기가 아닙니다. 응급 시 119.<br>
+  <a href="guide.html">응급 대처 가이드</a> <a href="about.html">소개·문의</a> <a href="privacy.html">개인정보처리방침</a>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function () {
+  var FIELDS = ["name","birth","blood","organ","conditions","allergies","meds","c1name","c1tel","c2name","c2tel","hospital","memo"];
+  var STORE_KEY = "emergencyQR.v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var lastCard = null, lastText = "";
+
+  function val(id) { return ($(id).value || "").trim(); }
+
+  function showMsg(el, type, text) {
+    el.className = "msg " + type;
+    el.textContent = text;
+  }
+  function hideMsg(el) { el.className = "msg"; el.textContent = ""; }
+
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function buildText() {
+    var lines = ["[응급의료정보]"];
+    function add(label, v) { if (v) lines.push(label + ": " + v.replace(/\s*\n\s*/g, ", ")); }
+    add("이름", val("name"));
+    add("생년월일", val("birth"));
+    add("혈액형", val("blood"));
+    add("지병", val("conditions"));
+    add("알레르기", val("allergies"));
+    add("복용약", val("meds"));
+    var c1 = [val("c1name"), val("c1tel")].filter(Boolean).join(" ");
+    var c2 = [val("c2name"), val("c2tel")].filter(Boolean).join(" ");
+    add("비상연락1", c1);
+    add("비상연락2", c2);
+    add("병원", val("hospital"));
+    add("장기기증", val("organ"));
+    add("기타", val("memo"));
+    lines.push("작성일: " + today());
+    return lines;
+  }
+
+  function utf8Bytes(s) { return unescape(encodeURIComponent(s)).length; }
+
+  function wrapText(ctx, text, maxWidth) {
+    var out = [], line = "";
+    for (var i = 0; i < text.length; i++) {
+      var test = line + text[i];
+      if (ctx.measureText(test).width > maxWidth && line) { out.push(line); line = text[i]; }
+      else line = test;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+
+  // QR 원본(canvas)을 받아 안내 문구가 들어간 카드 이미지를 그린다
+  function drawCard(canvas, qrCanvas, w, h, qrSize, qrTop) {
+    canvas.width = w; canvas.height = h;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
+    var band = Math.round(h * 0.11);
+    ctx.fillStyle = "#dc2626"; ctx.fillRect(0, 0, w, band);
+    ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = "bold " + Math.round(band * 0.42) + "px 'Malgun Gothic','Noto Sans KR',sans-serif";
+    ctx.fillText("🚑 응급의료정보 (EMERGENCY)", w / 2, band / 2);
+
+    var top = qrTop || band + Math.round(h * 0.06);
+    var x = Math.round((w - qrSize) / 2);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(qrCanvas, x, top, qrSize, qrSize);
+
+    var y = top + qrSize + Math.round(w * 0.06);
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold " + Math.round(w * 0.045) + "px 'Malgun Gothic','Noto Sans KR',sans-serif";
+    ctx.fillText("스마트폰 카메라로 비춰 주세요", w / 2, y);
+    y += Math.round(w * 0.065);
+    var summary = [val("name"), val("blood")].filter(Boolean).join(" · ");
+    if (summary) {
+      ctx.font = Math.round(w * 0.04) + "px 'Malgun Gothic','Noto Sans KR',sans-serif";
+      ctx.fillText(summary, w / 2, y);
+      y += Math.round(w * 0.06);
+    }
+    var allergy = val("allergies");
+    if (allergy) {
+      ctx.fillStyle = "#b91c1c";
+      ctx.font = "bold " + Math.round(w * 0.036) + "px 'Malgun Gothic','Noto Sans KR',sans-serif";
+      wrapText(ctx, "⚠ 알레르기: " + allergy.replace(/\s*\n\s*/g, ", "), w * 0.86).slice(0, 2).forEach(function (l) {
+        ctx.fillText(l, w / 2, y); y += Math.round(w * 0.05);
+      });
+    }
+    ctx.fillStyle = "#64748b";
+    ctx.font = Math.round(w * 0.03) + "px 'Malgun Gothic','Noto Sans KR',sans-serif";
+    ctx.fillText("응급 시 119 · 작성일 " + today(), w / 2, h - Math.round(w * 0.05));
+  }
+
+  function makeQR() {
+    hideMsg($("formMsg")); hideMsg($("qrMsg"));
+    var lines = buildText();
+    if (lines.length <= 2) {
+      showMsg($("formMsg"), "err", "최소 한 가지 이상 정보를 입력해 주세요.");
+      return;
+    }
+    var text = lines.join("\n");
+    var bytes = utf8Bytes(text);
+    if (bytes > 1200) {
+      showMsg($("formMsg"), "err", "내용이 너무 깁니다(" + bytes + "바이트). 지병·복용약·기타 항목을 조금 줄여 주세요.");
+      return;
+    }
+    var holder = $("qrHidden");
+    holder.innerHTML = "";
+    try {
+      new QRCode(holder, { text: text, width: 512, height: 512, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+    } catch (e) {
+      showMsg($("formMsg"), "err", "QR코드를 만들 수 없습니다. 내용을 줄여서 다시 시도해 주세요.");
+      return;
+    }
+    var qrCanvas = holder.querySelector("canvas");
+    if (!qrCanvas) { showMsg($("formMsg"), "err", "이 브라우저에서는 QR코드를 그릴 수 없습니다. 최신 크롬·사파리·엣지를 사용해 주세요."); return; }
+
+    lastText = text;
+    $("textPreview").textContent = text;
+    drawCard($("qrPreview"), qrCanvas, 600, 760, 400);
+    lastCard = qrCanvas;
+    $("result").style.display = "block";
+    if (bytes > 500) showMsg($("qrMsg"), "warn", "내용이 길어 QR코드가 촘촘합니다. 인쇄 시 3cm 이상 크기로 출력하고, 휴대폰으로 읽히는지 꼭 확인하세요.");
+    else showMsg($("qrMsg"), "ok", "QR코드가 만들어졌습니다. 휴대폰 카메라로 읽히는지 확인한 뒤 저장하세요.");
+    saveIfWanted();
+    $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function download(canvas, filename) {
+    var a = document.createElement("a");
+    a.href = canvas.toDataURL("image/png");
+    a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  function fileBase() {
+    var n = val("name").replace(/[\\/:*?"<>|\s]/g, "");
+    return "응급의료QR" + (n ? "_" + n : "") + "_" + today();
+  }
+
+  $("dlCardBtn").addEventListener("click", function () {
+    if (!lastCard) return;
+    var c = document.createElement("canvas");
+    drawCard(c, lastCard, 1200, 1520, 800);
+    download(c, fileBase() + "_카드.png");
+  });
+
+  $("dlWallBtn").addEventListener("click", function () {
+    if (!lastCard) return;
+    var c = document.createElement("canvas");
+    // 잠금화면 시계·알림에 가리지 않도록 QR을 화면 아래쪽에 배치
+    drawCard(c, lastCard, 1080, 2340, 640, 1180);
+    download(c, fileBase() + "_잠금화면.png");
+  });
+
+  $("printBtn").addEventListener("click", function () {
+    if (!lastCard) return;
+    var c = document.createElement("canvas");
+    drawCard(c, lastCard, 1200, 1520, 800);
+    $("printImg").onload = function () { window.print(); };
+    $("printImg").src = c.toDataURL("image/png");
+  });
+
+  // ----- 저장/불러오기 (사용자가 체크한 경우에만, 이 기기 안에서만) -----
+  function saveIfWanted() {
+    try {
+      if ($("remember").checked) {
+        var data = {};
+        FIELDS.forEach(function (f) { data[f] = $(f).value; });
+        localStorage.setItem(STORE_KEY, JSON.stringify(data));
+      } else {
+        localStorage.removeItem(STORE_KEY);
+      }
+    } catch (e) {}
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      FIELDS.forEach(function (f) { if (data[f] != null) $(f).value = data[f]; });
+      $("remember").checked = true;
+    } catch (e) {}
+  }
+
+  $("remember").addEventListener("change", saveIfWanted);
+
+  $("clearBtn").addEventListener("click", function () {
+    if (!confirm("입력한 내용과 이 기기에 저장된 정보를 모두 지울까요?")) return;
+    FIELDS.forEach(function (f) { $(f).value = ""; });
+    $("remember").checked = false;
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    $("result").style.display = "none";
+    lastCard = null; lastText = "";
+    showMsg($("formMsg"), "ok", "모두 지웠습니다.");
+  });
+
+  $("sampleBtn").addEventListener("click", function () {
+    var s = { name: "홍길동", birth: "1965-03-15", blood: "A형 Rh+", organ: "", conditions: "당뇨(인슐린 사용), 고혈압", allergies: "페니실린, 조영제", meds: "와파린(항응고제), 메트포르민", c1name: "배우자 김영희", c1tel: "010-1234-5678", c2name: "", c2tel: "", hospital: "○○대학교병원 내분비내과", memo: "" };
+    FIELDS.forEach(function (f) { $(f).value = s[f] || ""; });
+    showMsg($("formMsg"), "warn", "예시 내용입니다. 본인 정보로 바꾼 뒤 QR코드를 만드세요.");
+  });
+
+  $("makeBtn").addEventListener("click", function () {
+    if (typeof QRCode === "undefined") {
+      showMsg($("formMsg"), "err", "QR코드 도구를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 새로고침해 주세요.");
+      return;
+    }
+    makeQR();
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>
