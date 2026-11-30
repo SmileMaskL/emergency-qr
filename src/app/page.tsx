@@ -106,7 +106,7 @@ export default async function LandingPage() {
         {/* Problem -> Solution grid */}
         <div className="mt-28">
           <h2 className="text-center text-2xl font-bold sm:text-3xl">
-            "생명과 직결된 실용성" — 진짜 빈틈을 채웁니다
+            &quot;생명과 직결된 실용성&quot; — 진짜 빈틈을 채웁니다
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-[var(--muted)]">
             흔한 QR 의료정보 아이디어의 두 가지 약점, 개인정보 불안과 스캔 습관 부재를
