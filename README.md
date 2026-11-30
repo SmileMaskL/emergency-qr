@@ -66,3 +66,9 @@ http://localhost:3000 접속.
 ```bash
 npm run smoke   # 서버가 떠 있는 상태에서, 회원가입부터 QR 열람까지 전체 플로우 자동 점검
 ```
+
+---
+<!-- cross-links -->
+**👉 바로 사용하기: https://smilemaskl.github.io/emergency-qr/**
+
+같은 운영자의 다른 무료 도구: [연봉 실수령액·퇴직금 계산기](https://smilemaskl.github.io/) · [정부지원금 마감임박 모음(지원금헌터)](https://smilemaskl.github.io/benefit-hunter/) · [PixelBatch 사진 일괄 줄이기](https://smilemaskl.github.io/pixelbatch/) · [PulseGuard PC 감시](https://smilemaskl.github.io/PulseGuard/)
