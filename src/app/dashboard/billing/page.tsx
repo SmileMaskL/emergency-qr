@@ -4,7 +4,6 @@ import { requireUser } from "@/lib/session-guard";
 import { PRO_PLAN_PRICE_KRW, GUMROAD_BUY_URL } from "@/lib/gumroad";
 import LicenseActivation from "./LicenseActivation";
 import ManageOnGumroad from "./ManageOnGumroad";
-import AdSenseSlot from "@/components/ads/AdSenseSlot";
 import CoupangBanner from "@/components/ads/CoupangBanner";
 
 export default async function BillingPage() {
@@ -63,7 +62,6 @@ export default async function BillingPage() {
       )}
 
       <div className="space-y-4">
-        <AdSenseSlot />
         <CoupangBanner />
       </div>
     </div>

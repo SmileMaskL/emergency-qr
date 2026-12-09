@@ -1,7 +1,6 @@
 import { Download, Trash2 } from "lucide-react";
 import { requireUser } from "@/lib/session-guard";
 import DeleteAccountButton from "./DeleteAccountButton";
-import AdSenseSlot from "@/components/ads/AdSenseSlot";
 import CoupangBanner from "@/components/ads/CoupangBanner";
 
 export default async function PrivacyPage() {
@@ -47,7 +46,6 @@ export default async function PrivacyPage() {
       </section>
 
       <div className="space-y-4">
-        <AdSenseSlot />
         <CoupangBanner />
       </div>
     </div>

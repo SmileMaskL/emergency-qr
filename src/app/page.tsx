@@ -14,6 +14,8 @@ import { recordPageVisit } from "@/lib/analytics";
 import { getClientIp } from "@/lib/request-ip";
 import AdSenseSlot from "@/components/ads/AdSenseSlot";
 import CoupangBanner from "@/components/ads/CoupangBanner";
+import AdSenseScript from "@/components/ads/AdSenseScript";
+import { guides } from "@/content/guides";
 
 export default async function LandingPage() {
   await recordPageVisit("/", await getClientIp());
@@ -34,6 +36,7 @@ export default async function LandingPage() {
 
   return (
     <main className="bg-hero-gradient flex-1">
+      <AdSenseScript />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -146,10 +149,6 @@ export default async function LandingPage() {
           </div>
         </div>
 
-        <div className="mt-16">
-          <AdSenseSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_ID_2 ?? ""} />
-        </div>
-
         {/* How it works */}
         <div className="surface-card mt-24 grid gap-8 p-8 sm:p-10 lg:grid-cols-[1fr_1fr]">
           <div>
@@ -166,6 +165,22 @@ export default async function LandingPage() {
             <Step n={2} title="응급정보 입력" desc="혈액형·알레르기·복용약·비상연락처, 그리고 상세 병력을 입력합니다." />
             <Step n={3} title="QR·카드·NFC 발급" desc="바로 QR코드, 인쇄용 카드, 잠금화면 이미지가 만들어집니다." />
           </ol>
+        </div>
+
+        {/* Guides — 공개 콘텐츠 */}
+        <div className="mt-24">
+          <h2 className="text-center text-2xl font-bold sm:text-3xl">응급 의료정보 가이드</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-[var(--muted)]">
+            카드에 무엇을 적어야 하는지, 휴대폰 잠금화면 설정법, 가족을 위한 활용법까지 정리했습니다.
+          </p>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {guides.map((g) => (
+              <Link key={g.slug} href={`/guide/${g.slug}`} className="surface-card surface-card--hover block p-5">
+                <h3 className="font-bold leading-snug">{g.title}</h3>
+                <p className="mt-1.5 line-clamp-3 text-sm text-[var(--muted)]">{g.description}</p>
+              </Link>
+            ))}
+          </div>
         </div>
 
         {/* Bottom CTA */}
@@ -194,9 +209,17 @@ export default async function LandingPage() {
         </div>
 
         <footer className="mt-16 border-t border-[var(--border)] pt-6 text-center text-xs text-[var(--muted)]">
-          <a href="/privacy" className="underline">
+          <Link href="/guide" className="underline">
+            가이드
+          </Link>
+          {" · "}
+          <Link href="/about" className="underline">
+            소개
+          </Link>
+          {" · "}
+          <Link href="/privacy" className="underline">
             개인정보처리방침
-          </a>
+          </Link>
         </footer>
       </div>
     </main>

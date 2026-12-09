@@ -1,7 +1,6 @@
 import { History, ShieldCheck } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/session-guard";
-import AdSenseSlot from "@/components/ads/AdSenseSlot";
 import CoupangBanner from "@/components/ads/CoupangBanner";
 
 export default async function HistoryPage() {
@@ -66,7 +65,6 @@ export default async function HistoryPage() {
       )}
 
       <div className="mt-6 space-y-4">
-        <AdSenseSlot />
         <CoupangBanner />
       </div>
     </div>

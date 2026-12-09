@@ -53,6 +53,10 @@ export const metadata: Metadata = {
   // 실제 값은 각 도구에서 발급받은 뒤 Vercel 환경변수로 설정 —
   // CUSTOMIZATION_GUIDE.md "검색엔진 등록(SEO)" 참고.
   other: {
+    // 애드센스 사이트 소유 확인용 (광고 스크립트 없이도 소유 확인이 되도록 메타태그로 둔다)
+    ...(process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID
+      ? { "google-adsense-account": process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID }
+      : {}),
     ...(process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION
       ? { "naver-site-verification": process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION }
       : {}),
@@ -77,8 +81,6 @@ export const viewport: Viewport = {
   themeColor: "#4338ca",
 };
 
-const adsenseClientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
-
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -86,23 +88,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       {/*
-        AdSense's library loads site-wide (Google requires this for the
-        domain to verify/serve ads at all), but actual <ins class="adsbygoogle">
-        ad slots are ONLY placed on the landing page (src/app/page.tsx) — see
-        CUSTOMIZATION_GUIDE.md "광고(AdSense/쿠팡 파트너스)" for why this
-        matters (health-data pages must never carry ads) and the "자동 광고"
-        setting you must turn OFF in the AdSense dashboard so Google doesn't
-        auto-inject ads onto /dashboard or /e/[token] on its own.
+        AdSense 라이브러리는 공개 콘텐츠 페이지(랜딩, /guide, /about)에서만
+        src/components/ads/AdSenseScript.tsx로 불러온다. 로그인·대시보드·카드·
+        QR 스캔(/e/[token]) 화면에는 광고 스크립트가 실리지 않는다.
+        AdSense 대시보드의 "자동 광고"는 계속 꺼 둘 것.
       */}
       <head>
-        {adsenseClientId && (
-          <Script
-            async
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClientId}`}
-            crossOrigin="anonymous"
-            strategy="afterInteractive"
-          />
-        )}
         {/* PWA 설치 지원 — "홈 화면에 추가"로 앱처럼 쓸 수 있게 함 */}
         <Script id="sw-register" strategy="afterInteractive">
           {`if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }`}

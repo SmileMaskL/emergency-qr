@@ -2,7 +2,6 @@ import { Nfc, Info } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/session-guard";
 import { cardUrl } from "@/lib/qr";
-import AdSenseSlot from "@/components/ads/AdSenseSlot";
 import CoupangBanner from "@/components/ads/CoupangBanner";
 
 // NFC tags can't be written from a plain server-rendered page — writing
@@ -67,7 +66,6 @@ export default async function NfcGuidePage() {
         </div>
 
         <div className="mt-5 space-y-4">
-          <AdSenseSlot />
           <CoupangBanner />
         </div>
       </div>

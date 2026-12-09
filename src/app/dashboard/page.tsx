@@ -3,7 +3,6 @@ import { Eye, Pencil, Printer, ScanLine, KeyRound, BellRing, AlertTriangle } fro
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/session-guard";
 import { cardQrDataUrl, cardUrl } from "@/lib/qr";
-import AdSenseSlot from "@/components/ads/AdSenseSlot";
 import CoupangBanner from "@/components/ads/CoupangBanner";
 
 export default async function DashboardOverviewPage() {
@@ -97,7 +96,6 @@ export default async function DashboardOverviewPage() {
       </div>
 
       <div className="space-y-4">
-        <AdSenseSlot />
         <CoupangBanner />
       </div>
     </div>
